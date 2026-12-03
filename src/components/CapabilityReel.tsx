@@ -1,6 +1,6 @@
 const items = [
   { label: "Build products", tone: "blue" },
-  { label: "Design interfaces", tone: "teal" },
+  { label: "Evaluate research signals", tone: "teal" },
   { label: "Develop REST APIs", tone: "green" },
   { label: "Model data", tone: "green" },
   { label: "Automate workflows", tone: "purple" },
@@ -12,9 +12,9 @@ const items = [
   { label: "Ship reliable systems", tone: "green" },
   { label: "Deploy web applications", tone: "blue" },
   { label: "Improve user flows", tone: "teal" },
-  { label: "Connect frontend and data", tone: "purple" },
+  { label: "Implement accounting logic", tone: "purple" },
   { label: "Build accessible interfaces", tone: "teal" },
-  { label: "Operate security tooling", tone: "red" },
+  { label: "Define business KPIs", tone: "red" },
 ] as const;
 
 function ReelGroup() {

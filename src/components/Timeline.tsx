@@ -1,3 +1,4 @@
+import RecruitExperience from "@/components/RecruitExperience";
 import ymcaLogo from "@/assets/logos/ymca-logo.png";
 import kinetixLogo from "@/assets/logos/kinetix-logo.png";
 import askItLogo from "@/assets/logos/askit-logo.png";
@@ -8,6 +9,7 @@ interface ToolGroup {
 }
 
 interface ExperienceItem {
+  id: string;
   year: string;
   company: string;
   role: string;
@@ -23,6 +25,7 @@ interface ExperienceItem {
 const experienceItems: ExperienceItem[] = [
   {
     year: "2026",
+    id: "hkt",
     company: "HKT",
     role: "SOC Tier 1 Analyst",
     duration: "January 2026 – June 2026",
@@ -42,6 +45,7 @@ const experienceItems: ExperienceItem[] = [
   },
   {
     year: "2025",
+    id: "ymca",
     company: "YMCA of Hong Kong",
     role: "Automation Engineering Intern",
     duration: "June 2025 – September 2025",
@@ -55,6 +59,7 @@ const experienceItems: ExperienceItem[] = [
   },
   {
     year: "2024",
+    id: "kinetix",
     company: "Kinetix Systems Holding Limited",
     role: "Software Engineering Intern",
     duration: "January 2024 – May 2024",
@@ -68,6 +73,7 @@ const experienceItems: ExperienceItem[] = [
   },
   {
     year: "2023",
+    id: "ask-it",
     company: "Ask IT Limited",
     role: "Software Engineering Intern",
     duration: "September 2023 – December 2023",
@@ -84,11 +90,12 @@ const experienceItems: ExperienceItem[] = [
 export default function Timeline() {
   return (
     <ol className="timeline-list">
+      <RecruitExperience />
       {experienceItems.map((item, index) => {
-        const side = index % 2 === 0 ? "left" : "right";
+        const side = index % 2 === 0 ? "right" : "left";
 
         return (
-          <li key={`${item.company}-${item.role}`} className={`timeline-entry timeline-entry--${side} timeline-entry--${item.tone}`}>
+          <li id={item.id} key={item.company} className={`scroll-mt-24 timeline-entry timeline-entry--${side} timeline-entry--${item.tone}`}>
             <div className="timeline-identity">
               <span className="timeline-year">{item.year}</span>
               <span className="timeline-marker" aria-hidden="true">
