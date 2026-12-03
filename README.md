@@ -1,4 +1,4 @@
-# Teddy Yiu — Business System Analyst at Recruit HK
+# Teddy Yiu — Business System Analyst
 
 Personal portfolio website presenting my software development background, technical projects, work experience, education, and current areas of interest.
 

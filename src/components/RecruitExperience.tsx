@@ -1,3 +1,5 @@
+import recruitLogo from "@/assets/logos/recruit.jpg";
+
 const milestones = [
   "Vendor evaluation and selection",
   "Project kick-off",
@@ -35,7 +37,7 @@ export default function RecruitExperience() {
     <li id="recruit-hk" className="timeline-entry timeline-entry--left timeline-entry--teal scroll-mt-24">
       <div className="timeline-identity">
         <span className="timeline-year">2026</span>
-        <span className="timeline-marker" aria-hidden="true">R</span>
+        <span className="timeline-marker" aria-hidden="true"><img src={recruitLogo} alt="" /></span>
       </div>
       <article className="timeline-card timeline-card--prominent" aria-labelledby="recruit-heading">
         <div className="timeline-card__heading">

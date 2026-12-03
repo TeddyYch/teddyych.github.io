@@ -3,6 +3,7 @@ import { Github, Linkedin, Mail } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Timeline from "@/components/Timeline";
+import SystemsLab from "@/components/SystemsLab";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import CertificateGallery from "@/components/CertificateGallery";
 import CyberBackground from "@/components/CyberBackground";
@@ -14,8 +15,8 @@ import InteractiveSkills from "@/components/InteractiveSkills";
 import InteractiveMonogram from "@/components/InteractiveMonogram";
 import { portfolioLinks, siteUrl } from "@/config/portfolio";
 
-const pageTitle = "Teddy Yiu — Business System Analyst at Recruit HK";
-const pageDescription = "Business System Analyst at Recruit HK with a background in accounting, software engineering and computer science. Explore my software projects and systems analysis work.";
+const pageTitle = "Teddy Yiu — Business System Analyst";
+const pageDescription = "Business System Analyst with a background in accounting, software engineering and computer science. Explore my software projects and systems analysis work.";
 
 const Index = () => {
   useEffect(() => {
@@ -83,19 +84,17 @@ const Index = () => {
               <div className="min-w-0">
                 <p className="section-kicker text-skillBlue">Teddy Yiu · Hong Kong</p>
                 <h1 id="hero-title" className="hero-title mt-4 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-                  <span className="hero-title__software">Business System</span> Analyst at <span className="hero-title__security">Recruit HK</span>
+                  <span className="hero-title__software">Business System</span> <span className="hero-title__security">Analyst</span>
                 </h1>
                 <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
                   I bridge business needs, systems thinking and technical delivery, drawing on my background in accounting, software engineering and computer science.
                 </p>
 
-                <p className="availability-line">
-                  <span aria-hidden="true" /> Current work · Enterprise digital transformation
-                </p>
+                <a className="availability-line w-fit underline-offset-4 hover:underline" href="#systems-lab"><span aria-hidden="true" /> Explore the interactive Systems Lab ↗</a>
 
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Button asChild variant="hero"><a href="#product">View Projects</a></Button>
-                  <Button asChild variant="outline"><a href="#recruit-hk">View Experience</a></Button>
+                  <Button asChild variant="outline"><a href="#experience">View Experience</a></Button>
                   <Button asChild variant="ghost">
                     <a href={portfolioLinks.github} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
                   </Button>
@@ -113,6 +112,8 @@ const Index = () => {
         <CapabilityReel />
 
         <FeaturedProjects />
+
+        <SystemsLab />
 
         <InteractiveMonogram />
 

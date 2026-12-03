@@ -40,10 +40,10 @@ test("desktop interactions survive navigation and theme changes", async ({ page 
 
 test("positioning, progression and project evidence are reachable", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/Business System Analyst at Recruit HK/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Business System Analyst at Recruit HK");
+  await expect(page).toHaveTitle(/Business System Analyst/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Business System Analyst");
   await page.getByRole("link", { name: "View Experience" }).click();
-  await expect(page).toHaveURL(/#recruit-hk$/);
+  await expect(page).toHaveURL(/#experience$/);
   const employer = page.locator("#recruit-hk");
   await expect(employer).toContainText("December 2026 – Present");
   await expect(employer).toContainText("September 2026 – November 2026");
