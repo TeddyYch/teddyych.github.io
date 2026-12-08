@@ -66,6 +66,16 @@ function CategoryButton({
   );
 }
 
+function EvidenceLinks({ category }: { category: SkillCategory }) {
+  return category.evidenceLinks && (
+    <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1">
+      {category.evidenceLinks.map(link => (
+        <a key={link.href} href={link.href} className="rounded-sm py-1 text-xs font-semibold underline underline-offset-4 focus-visible:outline-ring">{link.label}</a>
+      ))}
+    </div>
+  );
+}
+
 function CapabilityCore({ category, index, id, compact = false }: { category: SkillCategory; index: number; id: string; compact?: boolean }) {
   const representativeSkills = category.items.slice(0, 4);
 
@@ -92,6 +102,7 @@ function CapabilityCore({ category, index, id, compact = false }: { category: Sk
           <p>{category.evidenceNote}</p>
         </div>
 
+        <EvidenceLinks category={category} />
         <div className="skill-core__nodes" aria-label="Representative skills">
           {representativeSkills.map((item) => <span key={item.name}>{item.name}</span>)}
         </div>
@@ -155,7 +166,12 @@ export default function InteractiveSkills() {
       </div>
 
       <div className="skill-tree__mobile" aria-label="Technical skill categories">
-        {skillCategories.map((category) => renderButton(category, "", true))}
+        {skillCategories.map(category => (
+          <div key={category.id}>
+            {renderButton(category, "", true)}
+            {category.id === selected.id && <EvidenceLinks category={category} />}
+          </div>
+        ))}
       </div>
     </div>
   );

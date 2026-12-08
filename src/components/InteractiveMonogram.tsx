@@ -40,7 +40,7 @@ export default function InteractiveMonogram() {
               Built with depth and interaction
             </h2>
             <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">
-              A real-time TY monogram extending the portfolio&apos;s blueprint visual language through dimensional geometry, responsive light, and controlled interaction.
+              I built this TY monogram with real-time 3D geometry and lighting that responds to your pointer.
             </p>
           </div>
 

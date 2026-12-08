@@ -3,6 +3,7 @@ import { Github, Linkedin, Mail } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Timeline from "@/components/Timeline";
+import SystemsLab from "@/components/SystemsLab";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import CertificateGallery from "@/components/CertificateGallery";
 import CyberBackground from "@/components/CyberBackground";
@@ -14,8 +15,8 @@ import InteractiveSkills from "@/components/InteractiveSkills";
 import InteractiveMonogram from "@/components/InteractiveMonogram";
 import { portfolioLinks, siteUrl } from "@/config/portfolio";
 
-const pageTitle = "Teddy Yiu — Software Developer & Security Automation Builder";
-const pageDescription = "Portfolio of Teddy Yiu, a software developer with hands-on experience in web development, workflow automation, and security operations.";
+const pageTitle = "Teddy Yiu — Business System Analyst";
+const pageDescription = "Business System Analyst with a background in accounting, software engineering and computer science. Explore my software projects and systems analysis work.";
 
 const Index = () => {
   useEffect(() => {
@@ -38,9 +39,12 @@ const Index = () => {
       name: "Teddy Yiu",
       url: siteUrl,
       email: "mailto:yiuchunh@gmail.com",
-      jobTitle: "Software Developer and Security Automation Builder",
+      jobTitle: "Business System Analyst",
       description: pageDescription,
+      worksFor: { "@type": "Organization", name: "Recruit HK" },
       knowsAbout: [
+        "Business and technical requirements analysis",
+        "Accounting",
         "Software development",
         "Web development",
         "Workflow automation",
@@ -80,15 +84,13 @@ const Index = () => {
               <div className="min-w-0">
                 <p className="section-kicker text-skillBlue">Teddy Yiu · Hong Kong</p>
                 <h1 id="hero-title" className="hero-title mt-4 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-                  <span className="hero-title__software">Software</span> Developer &amp; <span className="hero-title__security">Security Automation</span> Builder
+                  <span className="hero-title__software">Business System</span> <span className="hero-title__security">Analyst</span>
                 </h1>
                 <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
-                  I build web products and practical automation, informed by hands-on security operations experience.
+                  I bridge business needs, systems thinking and technical delivery, drawing on my background in accounting, software engineering and computer science.
                 </p>
 
-                <p className="availability-line">
-                  <span aria-hidden="true" /> Available for full-time opportunities · All HKUST taught coursework completed · Final Year Project remaining
-                </p>
+                <a className="availability-line w-fit underline-offset-4 hover:underline" href="#systems-lab"><span aria-hidden="true" /> Explore the interactive Systems Lab ↗</a>
 
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Button asChild variant="hero"><a href="#product">View Projects</a></Button>
@@ -111,6 +113,8 @@ const Index = () => {
 
         <FeaturedProjects />
 
+        <SystemsLab />
+
         <InteractiveMonogram />
 
         <section id="experience" aria-labelledby="experience-title" className="section-grid relative scroll-mt-20 overflow-hidden border-y bg-muted/20 py-20 sm:py-24">
@@ -119,7 +123,7 @@ const Index = () => {
             <div className="mb-10 max-w-3xl">
               <p className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-skillBlue">Experience</p>
               <h2 id="experience-title" className="section-heading section-heading--experience text-3xl font-bold tracking-tight sm:text-4xl"><span className="heading-accent heading-accent--blue">Professional</span> Experience</h2>
-              <p className="mt-3 text-muted-foreground">Software delivery, business-process automation, and frontline security operations.</p>
+              <p className="mt-3 text-muted-foreground">From accounting logic and workflow automation to enterprise systems analysis.</p>
             </div>
             <Timeline />
           </div>
@@ -131,7 +135,7 @@ const Index = () => {
             <div className="mb-7 max-w-3xl">
               <p className="section-kicker text-skillPurple">Capabilities</p>
               <h2 id="skills-title" className="section-heading section-heading--skills mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Technical <span className="heading-accent heading-accent--purple">Skills</span></h2>
-              <p className="mt-3 text-muted-foreground">Select a colour-coded category to review its tools and verified evidence context.</p>
+              <p className="mt-3 text-muted-foreground">Select a category to explore the tools and the work behind them.</p>
             </div>
             <InteractiveSkills />
           </div>
@@ -196,8 +200,8 @@ const Index = () => {
             <div className="contact-panel">
               <div className="max-w-2xl">
                 <p className="section-kicker text-skillTeal">Contact</p>
-                <h2 id="contact-title" className="section-heading section-heading--contact mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Available for <span className="heading-accent heading-accent--teal">full-time opportunities</span></h2>
-                <p className="mt-4 leading-7 text-muted-foreground">Software development, security automation, and cloud or security engineering roles in Hong Kong.</p>
+                <h2 id="contact-title" className="section-heading section-heading--contact mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Get in <span className="heading-accent heading-accent--teal">touch</span></h2>
+                <p className="mt-4 leading-7 text-muted-foreground">For conversations about systems analysis, financial research tools or the software projects featured here.</p>
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
                 <Button variant="hero" asChild><a href="mailto:yiuchunh@gmail.com"><Mail aria-hidden="true" /> Email</a></Button>

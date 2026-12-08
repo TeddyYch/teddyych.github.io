@@ -1,4 +1,4 @@
-# Teddy Yiu — Developer Portfolio
+# Teddy Yiu — Business System Analyst
 
 Personal portfolio website presenting my software development background, technical projects, work experience, education, and current areas of interest.
 
@@ -22,7 +22,7 @@ Personal portfolio website presenting my software development background, techni
 
 ## About
 
-I am a Computer Science student at HKUST with a Higher Diploma in Software Engineering with Distinction.
+I am a Business System Analyst at Recruit HK. My background spans accounting, software engineering and computer science at HKUST. My portfolio brings together ongoing digital transformation work, full-stack product development and financial research software.
 
 My current interests include:
 

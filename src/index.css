@@ -682,6 +682,7 @@ All colors MUST be HSL.
   .skill-tree__desktop,
   .skill-tree__tablet { @apply hidden; }
   .skill-tree__mobile { @apply grid gap-4; }
+  .skill-tree__mobile .skill-tree-card { width: 100%; }
 
   .skill-tree-card {
     --skill-category-color: hsl(var(--skill-blue));
@@ -835,6 +836,7 @@ All colors MUST be HSL.
   .timeline-entry { grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr); align-items: start; gap: 0; }
   .timeline-identity { grid-column: 2; grid-row: 1; z-index: 2; flex-direction: column; gap: 0.45rem; justify-self: center; }
   .timeline-entry--left .timeline-card { grid-column: 1; grid-row: 1; margin-right: 0.25rem; }
+  .recruit-case { grid-column: 3; grid-row: 1; margin-left: 0.25rem; }
   .timeline-entry--right .timeline-card { grid-column: 3; grid-row: 1; margin-left: 0.25rem; }
 }
 
