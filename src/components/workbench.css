@@ -65,8 +65,11 @@
 .desk-prototype { width: 25%; right: 0; top: 44%; }
 .desk-object[aria-pressed="true"] { z-index: 2; }
 .decision-map .decision-label text { font: 12px system-ui, sans-serif; }
-.desk-map:is(:hover,:focus-visible,:active) .clarify-route { stroke: #ffd588; stroke-width: 3; }
-.desk-map:is(:hover,:focus-visible,:active) .clarify-label { fill: #ffd588; }
+.decision-gate { fill: transparent; }
+.desk-map:is(:hover, :focus-visible, :active) .decision-gate { fill: rgb(220 239 255 / .12); }
+@media (prefers-reduced-motion: no-preference) {
+  .decision-gate { transition: fill .18s ease-out; }
+}
 @media (min-width: 1024px) {
   .desk { grid-column: 2; grid-row: 1 / 3; }
 }

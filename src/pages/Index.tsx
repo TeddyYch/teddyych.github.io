@@ -80,9 +80,9 @@ const Index = () => {
       <main id="main-content" tabIndex={-1}>
         <CyberBackground />
 
-        <section id="home" aria-labelledby="hero-title" className="hero-section section-grid relative overflow-hidden border-b">
+        <section id="home" aria-labelledby="hero-title" className="hero-section section-grid relative flex flex-col overflow-hidden lg:min-h-[calc(100svh-4rem)]">
           <div className="section-glow section-glow--hero" aria-hidden="true" />
-          <div className="container relative mx-auto px-4 py-14 sm:py-16 lg:py-16 xl:py-14 2xl:py-20">
+          <div className="container relative mx-auto my-auto px-4 py-14 sm:py-16 lg:py-16 xl:py-14 2xl:py-20">
             <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-x-10">
               <div className="min-w-0">
                 <h1 id="hero-title" className="hero-signature">Teddy Yiu</h1>
@@ -107,9 +107,8 @@ const Index = () => {
                 </div>
             </div>
           </div>
+          <CapabilityReel />
         </section>
-
-        <CapabilityReel />
 
         <FeaturedProjects />
 

@@ -19,7 +19,7 @@ function Drawing({ id }: { id: ObjectId }) {
   if (id === "map") return <svg className="decision-map" viewBox="0 0 210 124" aria-hidden="true">
     <text x="6" y="16">Proposed requirement</text>
     <g fill="none"><path d="M16 55h24m68 0h20V40h14"/><circle cx="12" cy="55" r="4"/>
-      <rect x="40" y="43" width="68" height="24" rx="2"/>
+      <rect className="decision-gate" x="40" y="43" width="68" height="24" rx="2"/>
       <path className="clarify-route" d="M108 55h20v22h14"/></g>
     <g className="decision-label"><text x="49" y="59">Agreed?</text><text x="144" y="44">Baseline</text><text className="clarify-label" x="144" y="81">Clarify</text></g>
     <text x="6" y="114">What still needs validating?</text>
