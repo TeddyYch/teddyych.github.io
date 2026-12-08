@@ -1,4 +1,4 @@
-import{r as eo,j as pc}from"./index-CggWQ7ux.js";/**
+import{r as eo,j as pc}from"./index-DQ38QEOi.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
