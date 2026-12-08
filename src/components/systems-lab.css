@@ -63,6 +63,19 @@
 .lab-error { display: block; margin-top: .35rem; color: var(--ink); }
 .lab-money:has([aria-invalid=true]) { border-color: hsl(var(--destructive)); }
 .lab-rule-list li { padding: .7rem 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.lab-shell .lab-bar { padding-block: .9rem; background: #193c37; color: #f4f6ee; }
+.lab-shell .lab-bar svg { color: #98e2d1; }
+.lab-bar h3 { font-size: 1.25rem; letter-spacing: -.035em; }
+.lab-step[data-state=triggered] button { background: var(--signal); color: hsl(var(--card)); }
+.lab-step[data-state=triggered] button :is(small,span) { color: inherit; }
+.lab-step[data-state=skipped] button { border-style: dashed; }
+.lab-step button:hover { outline: 1px solid var(--signal); }
+.lab-verdict { border-left: 3px solid var(--signal); border-top: 0; background: var(--wash); padding: .75rem; }
+.lab-verdict[data-outcome=invalid], .lab-verdict[data-outcome=returned] { border-left-color: #c17c30; }
+.lab-log li { align-items: baseline; border-top: 1px solid var(--line); }
+.lab-log li button { font: .7rem/1.6 monospace; text-align: left; padding-block: .35rem; color: var(--signal); }
+.lab-log li button:hover, .lab-log li button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .22rem; }
+.lab-log li[data-triggered=true] { font-weight: 600; }
 @keyframes lab-trace { from { opacity: .15; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
 @media (max-width: 900px) {
   .lab-body { grid-template-columns: 1fr; }
@@ -89,3 +102,20 @@
     animation: lab-trace .35s var(--delay) both;
   }
 }
+.lab-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  padding: .9rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--wash);
+  border-inline-start: 3px solid var(--signal);
+  font-size: .85rem;
+}
+.lab-reference p, .lab-reference dt, .lab-reference small { color: var(--quiet); }
+.lab-reference small, .lab-reference strong { display: block; }
+.lab-reference dl { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.lab-reference dd { font-weight: 600; }
+.lab-reference button { color: var(--signal); min-height: 44px; text-decoration: underline; text-underline-offset: .22em; }

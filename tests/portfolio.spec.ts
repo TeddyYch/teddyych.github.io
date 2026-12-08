@@ -8,8 +8,12 @@ test("desktop interactions survive navigation and theme changes", async ({ page 
   await page.reload();
   await expect.poll(() => root.evaluate(el => el.classList.contains("dark"))).toBe(!initialDark);
 
-  await page.getByRole("button", { name: /^Build Product/i }).focus();
-  await expect(page.locator(".capability-scene")).toHaveAttribute("data-active", "build");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Teddy Yiu");
+  await expect(page.getByRole("button", { name: "Systems sketch" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Accounting notes" }).focus();
+  await expect(page.locator("#desk-detail")).toContainText("accounting logic into Python");
+  await page.getByRole("button", { name: "Interface prototype" }).hover();
+  await expect(page.getByRole("link", { name: "Explore MINGTO HK" })).toHaveAttribute("href", "#product");
   await page.mouse.move(220, 180);
   await expect(page.locator(".pointer-events-none.fixed").first()).toHaveAttribute("style", /--x:/);
   await expect(page.locator(".capability-reel__track")).toHaveCSS("animation-name", "reel-loop");
@@ -41,9 +45,9 @@ test("desktop interactions survive navigation and theme changes", async ({ page 
 test("positioning, progression and project evidence are reachable", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Business System Analyst/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Business System Analyst");
-  await page.getByRole("link", { name: "View Experience" }).click();
-  await expect(page).toHaveURL(/#experience$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Teddy Yiu");
+  await page.getByRole("link", { name: "Current work" }).click();
+  await expect(page).toHaveURL(/#recruit-hk$/);
   const employer = page.locator("#recruit-hk");
   await expect(employer).toContainText("December 2026 – Present");
   await expect(employer).toContainText("September 2026 – November 2026");
@@ -53,6 +57,35 @@ test("positioning, progression and project evidence are reachable", async ({ pag
   await page.locator("#desktop-skill-core").getByRole("link", { name: "Stock Thesis Monitor" }).click();
   await expect(page).toHaveURL(/#stock-monitor$/);
   await expect(page.locator("#stock-monitor h2")).toBeInViewport();
+});
+
+test("desktop resizing keeps the same live monogram below the former breakpoint", async ({ page }) => {
+  await page.goto("/#interactive-identity");
+  const canvas = page.locator(".ty-canvas canvas");
+  await expect(canvas).toBeVisible();
+  const original = await canvas.elementHandle();
+  for (const width of [2880, 768, 767, 640, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await canvas.scrollIntoViewIfNeeded();
+    expect(await canvas.evaluate((node, first) => node === first, original)).toBe(true);
+    if (width === 640) {
+      const bounds = (await canvas.boundingBox())!;
+      const y = bounds.y + bounds.height / 2;
+      await page.mouse.move(bounds.x + bounds.width * 0.2, y);
+      const left = await canvas.screenshot();
+      await page.mouse.move(bounds.x + bounds.width * 0.8, y);
+      await expect.poll(async () => (await canvas.screenshot()).equals(left)).toBe(false);
+    }
+  }
+  const controls = page.getByRole("group", { name: "Interactive TY monogram" });
+  await controls.focus();
+  const beforeKey = await canvas.screenshot();
+  await controls.press("ArrowLeft");
+  await expect.poll(async () => (await canvas.screenshot()).equals(beforeKey)).toBe(false);
+  await controls.press("Home");
+  await expect(controls).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".ty-fallback")).toBeVisible();
 });
 
 test("mobile navigation, inline evidence and reduced motion", async ({ page }) => {

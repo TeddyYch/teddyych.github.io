@@ -1,140 +1,62 @@
-import { Braces, ShieldCheck, Workflow, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import "./workbench.css";
 
-type CapabilityId = "build" | "automate" | "secure";
+const objects = [
+  { id: "ledger", label: "Accounting notes", detail: "At Ask IT, I translated accounting logic into Python.", href: "#experience", link: "Explore my experience" },
+  { id: "map", label: "Systems sketch", detail: "I use stakeholder interviews to map requirements and define what needs validating.", href: "#recruit-case-study", link: "Read the discovery case" },
+  { id: "prototype", label: "Interface prototype", detail: "I built MINGTO HK to make BaZi and Zi Wei readings easier to explore in Cantonese.", href: "#product", link: "Explore MINGTO HK" },
+] as const;
 
-interface Capability {
-  id: CapabilityId;
-  label: string;
-  phrase: string;
-  tools: string[];
-  icon: LucideIcon;
+type ObjectId = typeof objects[number]["id"];
+
+function Drawing({ id }: { id: ObjectId }) {
+  if (id === "ledger") return <svg viewBox="0 0 140 94" aria-hidden="true">
+    <text x="8" y="17">Journal</text>
+    <path d="M8 27h124M8 47h124M8 65h124M8 82h124M64 27v55M97 27v55" />
+    <g className="desk-ink"><path d="M13 39h28m28 0h20m-76 19h38m51 0h23m-110 16h19m34 0h23" /></g>
+  </svg>;
+  if (id === "map") return <svg className="decision-map" viewBox="0 0 210 124" aria-hidden="true">
+    <text x="6" y="16">Proposed requirement</text>
+    <g fill="none"><path d="M16 55h24m68 0h20V40h14"/><circle cx="12" cy="55" r="4"/>
+      <rect x="40" y="43" width="68" height="24" rx="2"/>
+      <path className="clarify-route" d="M108 55h20v22h14"/></g>
+    <g className="decision-label"><text x="49" y="59">Agreed?</text><text x="144" y="44">Baseline</text><text className="clarify-label" x="144" y="81">Clarify</text></g>
+    <text x="6" y="114">What still needs validating?</text>
+  </svg>;
+  return <svg viewBox="0 0 145 94" aria-hidden="true">
+    <text x="8" y="17">Interface study</text><g fill="none"><rect x="8" y="26" width="129" height="60" rx="2"/><path d="M8 36h129m-69 9H18m0 8h39m-39 8h32"/><circle className="desk-ink" cx="103" cy="61" r="14"/><ellipse cx="103" cy="61" rx="20" ry="8" transform="rotate(-30 103 61)"/></g>
+  </svg>;
 }
 
-const capabilities: Capability[] = [
-  { id: "build", label: "Build", phrase: "Product interfaces and data-backed workflows", tools: ["React interface", "REST API", "PostgreSQL"], icon: Braces },
-  { id: "automate", label: "Automate", phrase: "Process orchestration and operational automation", tools: ["Zapier", "n8n", "Workflow design"], icon: Workflow },
-  { id: "secure", label: "Secure", phrase: "Alert triage and endpoint investigation", tools: ["Splunk", "CrowdStrike Falcon", "Incident investigation"], icon: ShieldCheck },
-];
-
-const centres: Record<CapabilityId, [number, number]> = {
-  build: [0.27, 0.3],
-  automate: [0.73, 0.3],
-  secure: [0.5, 0.73],
-};
-
 export default function HeroSystemVisual() {
-  const rootRef = useRef<HTMLElement | null>(null);
-  const visibleRef = useRef(true);
-  const frameRef = useRef<number | null>(null);
-  const reducedMotion = useReducedMotion();
-  const [pointerFine, setPointerFine] = useState(false);
-  const [hovered, setHovered] = useState<CapabilityId | null>(null);
-  const [focused, setFocused] = useState<CapabilityId | null>(null);
-  const [selected, setSelected] = useState<CapabilityId | null>(null);
-  const active = focused ?? hovered ?? selected;
+  const [active, setActive] = useState<ObjectId>("map");
+  const reduced = useReducedMotion();
+  const current = objects.find(item => item.id === active)!;
 
-  useEffect(() => {
-    const pointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const updatePointer = () => setPointerFine(pointerQuery.matches);
-    updatePointer();
-    pointerQuery.addEventListener("change", updatePointer);
+  function tilt(event: PointerEvent<HTMLButtonElement>) {
+    if (reduced || event.pointerType !== "mouse") return;
+    const button = event.currentTarget;
+    const bounds = button.getBoundingClientRect();
+    button.style.setProperty("--yaw", `${((event.clientX - bounds.left) / bounds.width - .5) * 15}deg`);
+    button.style.setProperty("--pitch", `${(.5 - (event.clientY - bounds.top) / bounds.height) * 12}deg`);
+  }
 
-    const root = rootRef.current;
-    const observer = root ? new IntersectionObserver(([entry]) => {
-      visibleRef.current = entry.isIntersecting;
-    }, { rootMargin: "120px 0px", threshold: 0.01 }) : null;
-    if (root && observer) observer.observe(root);
-
-    return () => {
-      pointerQuery.removeEventListener("change", updatePointer);
-      observer?.disconnect();
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    };
-  }, []);
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!pointerFine || reducedMotion || !visibleRef.current) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    const nearest = (Object.entries(centres) as [CapabilityId, [number, number]][])
-      .map(([id, [cx, cy]]) => ({ id, distance: Math.hypot(x - cx, y - cy) }))
-      .sort((a, b) => a.distance - b.distance)[0];
-    setHovered(nearest.distance < 0.5 ? nearest.id : null);
-
-    const target = event.currentTarget;
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    frameRef.current = requestAnimationFrame(() => {
-      target.style.setProperty("--scene-x", `${((x - 0.5) * 16).toFixed(2)}px`);
-      target.style.setProperty("--scene-y", `${((y - 0.5) * 12).toFixed(2)}px`);
-      target.style.setProperty("--scene-build-x", `${((x - 0.5) * -4).toFixed(2)}px`);
-      target.style.setProperty("--scene-build-y", `${((y - 0.5) * -2.4).toFixed(2)}px`);
-      target.style.setProperty("--scene-automate-x", `${((x - 0.5) * 5.6).toFixed(2)}px`);
-      target.style.setProperty("--scene-automate-y", `${((y - 0.5) * -1.8).toFixed(2)}px`);
-      target.style.setProperty("--scene-secure-x", `${((x - 0.5) * 2.4).toFixed(2)}px`);
-      target.style.setProperty("--scene-secure-y", `${((y - 0.5) * 4.2).toFixed(2)}px`);
-      target.style.setProperty("--scene-rotate-x", `${((y - 0.5) * -2.4).toFixed(2)}deg`);
-      target.style.setProperty("--scene-rotate-y", `${((x - 0.5) * 3.2).toFixed(2)}deg`);
-    });
-  };
-
-  const resetPointer = () => {
-    setHovered(null);
-    const root = rootRef.current;
-    ["--scene-x", "--scene-y", "--scene-build-x", "--scene-build-y", "--scene-automate-x", "--scene-automate-y", "--scene-secure-x", "--scene-secure-y"].forEach((name) => root?.style.setProperty(name, "0px"));
-    root?.style.setProperty("--scene-rotate-x", "0deg");
-    root?.style.setProperty("--scene-rotate-y", "0deg");
-  };
-
-  return (
-    <aside ref={rootRef} className="capability-scene" aria-labelledby="capability-scene-title" data-active={active ?? "none"} onPointerMove={handlePointerMove} onPointerLeave={resetPointer}>
-      <div className="capability-scene__heading">
-        <div>
-          <p className="section-kicker text-skillTeal">Interactive capability scene</p>
-          <h2 id="capability-scene-title">Build, automate, secure</h2>
-        </div>
-        {pointerFine && !reducedMotion && <p className="capability-scene__instruction">Move or focus to explore</p>}
-      </div>
-
-      <div className="capability-scene__stage">
-        <svg className="capability-scene__network" viewBox="0 0 600 470" aria-hidden="true" preserveAspectRatio="none">
-          <path d="M160 150 C235 170 245 205 300 235" />
-          <path d="M440 150 C365 170 355 205 300 235" />
-          <path d="M300 235 C300 270 300 300 300 340" />
-          <circle cx="300" cy="235" r="5" />
-        </svg>
-
-        {capabilities.map((capability) => {
-          const Icon = capability.icon;
-          return (
-            <button
-              key={capability.id}
-              type="button"
-              className={`capability-object capability-object--${capability.id}`}
-              aria-pressed={active === capability.id}
-              onFocus={() => setFocused(capability.id)}
-              onBlur={() => setFocused(null)}
-              onPointerEnter={() => setHovered(capability.id)}
-              onClick={() => setSelected((current) => current === capability.id ? null : capability.id)}
-            >
-              <span className="capability-object__visual" aria-hidden="true">
-                {capability.id === "build" && <span className="build-frames"><span /><span /><span><i /><i /><i /></span></span>}
-                {capability.id === "automate" && <span className="automation-rails"><span /><span /><span /><i /><i /></span>}
-                {capability.id === "secure" && <span className="security-orbit"><span /><span /><span /><Icon /></span>}
-              </span>
-              <span className="capability-object__copy">
-                <span className="capability-object__label"><Icon aria-hidden="true" />{capability.label}</span>
-                <span className="capability-object__phrase">{capability.phrase}</span>
-                <span className="capability-object__tools" aria-label={`${capability.label} tools`}>
-                  {capability.tools.map((tool) => <span key={tool}>{tool}</span>)}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </aside>
-  );
+  return <aside className="desk" aria-labelledby="desk-heading">
+    <h2 id="desk-heading">On my desk</h2>
+    <div className="desk-stage" role="group" aria-label="Explore objects on my desk">
+      {objects.map(item => <button key={item.id} type="button" className={`desk-object desk-${item.id}`}
+        aria-pressed={active === item.id} aria-controls="desk-detail"
+        onPointerEnter={event => { if (event.pointerType === "mouse") setActive(item.id); }}
+        onFocus={() => setActive(item.id)} onClick={() => setActive(item.id)} onPointerMove={tilt}
+        onPointerLeave={({ currentTarget }) => { currentTarget.style.removeProperty("--yaw"); currentTarget.style.removeProperty("--pitch"); }}>
+        <span className="desk-sheet"><Drawing id={item.id}/></span>
+        <span className="desk-label">{item.label}</span>
+      </button>)}
+    </div>
+    <div className="desk-detail" id="desk-detail" aria-live="polite">
+      <p>{current.detail}</p>
+      <a href={current.href}>{current.link} <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>;
 }

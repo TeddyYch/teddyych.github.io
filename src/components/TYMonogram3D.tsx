@@ -23,8 +23,11 @@ import {
   type ExtrudeGeometryOptions,
 } from "three";
 
-const MAX_ROTATION_X = MathUtils.degToRad(9);
-const MAX_ROTATION_Y = MathUtils.degToRad(15);
+const MAX_ROTATION_X = MathUtils.degToRad(16);
+const MAX_ROTATION_Y = MathUtils.degToRad(32);
+const BODY_DEPTH = 1.65;
+const BEVEL_DEPTH = 0.075;
+const FACE_Z = BODY_DEPTH / 2 + BEVEL_DEPTH + 0.008;
 
 type TYMonogram3DProps = {
   onUnavailable: () => void;
@@ -130,10 +133,11 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
     const frontLayer = new Group();
     const middleLayer = new Group();
     const rearLayer = new Group();
-    frontLayer.position.z = 0.42;
-    middleLayer.position.z = 0;
-    rearLayer.position.z = -0.42;
-    scene.add(rearLayer, middleLayer, frontLayer);
+    frontLayer.position.z = FACE_Z;
+    rearLayer.position.z = -FACE_Z;
+    const monogram = new Group();
+    monogram.add(rearLayer, middleLayer, frontLayer);
+    scene.add(monogram);
 
     const bodyMaterial = new MeshPhysicalMaterial({
       transparent: true,
@@ -211,23 +215,28 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
     addOutlineShell(rearLayer, rearEdgeMaterial, 0.967, 1);
 
     const extrudeSettings: ExtrudeGeometryOptions = {
-      depth: 0.42,
-      steps: 1,
+      depth: BODY_DEPTH,
       bevelEnabled: true,
-      bevelThickness: 0.035,
-      bevelSize: 0.035,
+      bevelThickness: BEVEL_DEPTH,
+      bevelSize: 0.065,
       bevelSegments: 2,
       curveSegments: 1,
     };
 
     shapes.forEach((shape) => {
       const geometry = new ExtrudeGeometry(shape, extrudeSettings);
-      geometry.translate(0, 0, -0.21);
+      geometry.translate(0, 0, -BODY_DEPTH / 2);
       geometry.computeVertexNormals();
       geometries.push(geometry);
       const body = new Mesh(geometry, [bodyMaterial, sideMaterial]);
       body.renderOrder = 2;
       middleLayer.add(body);
+
+      const structuralEdges = new EdgesGeometry(geometry, 38);
+      geometries.push(structuralEdges);
+      const ribs = new LineSegments(structuralEdges, middleEdgeMaterial);
+      ribs.renderOrder = 4;
+      middleLayer.add(ribs);
     });
 
     const frontLinework = createLinework(blueprintLinework, lineworkMaterial);
@@ -238,18 +247,14 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
     frontLayer.add(frontLinework, violetAccents);
 
     const pointer = new Vector2();
-    const targetRotation = new Vector2();
+    const restingTilt = new Vector2(0.12, -0.29);
+    const targetRotation = restingTilt.clone();
+    monogram.rotation.set(restingTilt.x, restingTilt.y, 0);
     let frameId = 0;
     let visible = true;
     let running = false;
     let lastTime = performance.now();
     let darkTheme = document.documentElement.classList.contains("dark");
-
-    const layerTargets = [
-      { layer: frontLayer, rate: 1.12, shiftX: 0.2, shiftY: 0.12, baseZ: 0.42, shiftZ: 0.11 },
-      { layer: middleLayer, rate: 1, shiftX: 0.11, shiftY: 0.07, baseZ: 0, shiftZ: 0.035 },
-      { layer: rearLayer, rate: 0.78, shiftX: 0.035, shiftY: 0.025, baseZ: -0.42, shiftZ: -0.075 },
-    ];
 
     function startRender() {
       if (!visible || running) return;
@@ -265,14 +270,14 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
       bodyMaterial.color.setHex(dark ? 0x0a3479 : 0xc7e1fa);
       bodyMaterial.emissive.setHex(dark ? 0x07316f : 0x76b9ed);
       bodyMaterial.emissiveIntensity = dark ? 0.34 : 0.08;
-      bodyMaterial.opacity = dark ? 0.13 : 0.2;
-      bodyMaterial.transmission = dark ? 0.12 : 0.38;
+      bodyMaterial.opacity = dark ? 0.39 : 0.43;
+      bodyMaterial.transmission = dark ? 0.08 : 0.16;
 
-      sideMaterial.color.setHex(dark ? 0x0b2858 : 0xa8d2f5);
+      sideMaterial.color.setHex(dark ? 0x174c94 : 0x6399d8);
       sideMaterial.emissive.setHex(dark ? 0x081d46 : 0x5ca8e8);
       sideMaterial.emissiveIntensity = dark ? 0.2 : 0.05;
-      sideMaterial.opacity = dark ? 0.19 : 0.16;
-      sideMaterial.transmission = dark ? 0.08 : 0.3;
+      sideMaterial.opacity = 0.66;
+      sideMaterial.transmission = 0;
 
       frontEdgeMaterials.forEach((material) => {
         material.color.setHex(dark ? 0x64caff : 0x006fcf);
@@ -308,22 +313,38 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
       startRender();
     };
 
+    const rotate = (x: number, y: number) => {
+      pointer.set(MathUtils.clamp(x, -1, 1), MathUtils.clamp(y, -1, 1));
+      // The front faces +Z. Positive yaw aims it right, positive pitch aims it down.
+      targetRotation.set(pointer.y * MAX_ROTATION_X, pointer.x * MAX_ROTATION_Y);
+      startRender();
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
-      const rect = interactionSurface.getBoundingClientRect();
+      const rect = host.getBoundingClientRect();
       const normalisedX = MathUtils.clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
       const normalisedY = MathUtils.clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
-      pointer.x = amplifyPointerResponse(normalisedX);
-      pointer.y = amplifyPointerResponse(normalisedY);
-      targetRotation.x = -pointer.y * MAX_ROTATION_X;
-      targetRotation.y = pointer.x * MAX_ROTATION_Y;
-      startRender();
+      rotate(amplifyPointerResponse(normalisedX), amplifyPointerResponse(normalisedY));
     };
 
     const onPointerLeave = () => {
       pointer.set(0, 0);
-      targetRotation.set(0, 0);
+      targetRotation.copy(restingTilt);
       startRender();
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      switch (event.key) {
+        case "ArrowLeft": rotate(pointer.x - 0.25, pointer.y); break;
+        case "ArrowRight": rotate(pointer.x + 0.25, pointer.y); break;
+        case "ArrowUp": rotate(pointer.x, pointer.y - 0.25); break;
+        case "ArrowDown": rotate(pointer.x, pointer.y + 0.25); break;
+        case "Home": onPointerLeave(); break;
+        default: return;
+      }
+      event.preventDefault();
     };
 
     function render(time: number) {
@@ -333,26 +354,24 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
       let motionRemaining = 0;
       const depthSignal = Math.min(Math.hypot(pointer.x, pointer.y) / Math.SQRT2, 1);
 
-      layerTargets.forEach(({ layer, rate, shiftX, shiftY, baseZ, shiftZ }) => {
-        const targetX = targetRotation.x * rate;
-        const targetY = targetRotation.y * rate;
-        const targetPositionX = pointer.x * shiftX;
-        const targetPositionY = -pointer.y * shiftY;
-        const targetPositionZ = baseZ + depthSignal * shiftZ;
+      const targetX = targetRotation.x;
+      const targetY = targetRotation.y;
+      const targetPositionX = pointer.x * 0.11;
+      const targetPositionY = -pointer.y * 0.07;
+      const targetPositionZ = depthSignal * 0.035;
 
-        layer.rotation.x = MathUtils.lerp(layer.rotation.x, targetX, damping);
-        layer.rotation.y = MathUtils.lerp(layer.rotation.y, targetY, damping);
-        layer.position.x = MathUtils.lerp(layer.position.x, targetPositionX, damping);
-        layer.position.y = MathUtils.lerp(layer.position.y, targetPositionY, damping);
-        layer.position.z = MathUtils.lerp(layer.position.z, targetPositionZ, damping);
+      monogram.rotation.x = MathUtils.lerp(monogram.rotation.x, targetX, damping);
+      monogram.rotation.y = MathUtils.lerp(monogram.rotation.y, targetY, damping);
+      monogram.position.x = MathUtils.lerp(monogram.position.x, targetPositionX, damping);
+      monogram.position.y = MathUtils.lerp(monogram.position.y, targetPositionY, damping);
+      monogram.position.z = MathUtils.lerp(monogram.position.z, targetPositionZ, damping);
 
-        motionRemaining +=
-          Math.abs(layer.rotation.x - targetX) +
-          Math.abs(layer.rotation.y - targetY) +
-          Math.abs(layer.position.x - targetPositionX) +
-          Math.abs(layer.position.y - targetPositionY) +
-          Math.abs(layer.position.z - targetPositionZ);
-      });
+      motionRemaining +=
+        Math.abs(monogram.rotation.x - targetX) +
+        Math.abs(monogram.rotation.y - targetY) +
+        Math.abs(monogram.position.x - targetPositionX) +
+        Math.abs(monogram.position.y - targetPositionY) +
+        Math.abs(monogram.position.z - targetPositionZ);
 
       const targetLightX = 3.2 + pointer.x * 3.35;
       const targetLightY = 3.4 - pointer.y * 2.25;
@@ -409,6 +428,7 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
     const interactionSurface = host.closest<HTMLElement>(".ty-section") ?? host;
     interactionSurface.addEventListener("pointermove", onPointerMove, { passive: true });
     interactionSurface.addEventListener("pointerleave", onPointerLeave);
+    host.addEventListener("keydown", onKeyDown);
     applyTheme();
     resize();
     startRender();
@@ -421,6 +441,7 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
       themeObserver.disconnect();
       interactionSurface.removeEventListener("pointermove", onPointerMove);
       interactionSurface.removeEventListener("pointerleave", onPointerLeave);
+      host.removeEventListener("keydown", onKeyDown);
 
       geometries.forEach((geometry) => geometry.dispose());
       bodyMaterial.dispose();
@@ -437,5 +458,5 @@ export default function TYMonogram3D({ onUnavailable }: TYMonogram3DProps) {
     };
   }, [onUnavailable]);
 
-  return <div ref={hostRef} className="ty-canvas" aria-hidden="true" />;
+  return <div ref={hostRef} className="ty-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" role="group" aria-label="Interactive TY monogram" aria-describedby="ty-controls" tabIndex={0} />;
 }

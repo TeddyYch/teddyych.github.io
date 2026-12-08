@@ -19,7 +19,7 @@ export default function InteractiveMonogram() {
 
   useEffect(() => {
     const capabilityQuery = window.matchMedia(
-      "(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)",
     );
     const update = () => setUse3D(capabilityQuery.matches && canUseWebGL());
     update();
@@ -40,11 +40,12 @@ export default function InteractiveMonogram() {
               Built with depth and interaction
             </h2>
             <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">
-              I built this TY monogram with real-time 3D geometry and lighting that responds to your pointer.
+              I built this TY monogram from layers of extruded geometry and responsive light.
             </p>
+            {use3D && <p id="ty-controls" className="mt-4 text-sm font-medium text-foreground">Move across the letters or focus them and use the arrow keys to rotate. Press Home to reset.</p>}
           </div>
 
-          <div className="ty-visual" aria-hidden="true">
+          <div className="ty-visual">
             {use3D ? (
               <Suspense fallback={<TYMonogramFallback />}>
                 <TYMonogram3D onUnavailable={handleUnavailable} />

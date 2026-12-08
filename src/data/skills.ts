@@ -19,6 +19,15 @@ const profileOnly = (name: string): SkillItem => ({ name, evidence: ["Approved s
 
 export const skillCategories: SkillCategory[] = [
   {
+    id: "systems", title: "Business Systems Analysis", tone: "purple",
+    description: "Translate business needs into system requirements, decision rules and acceptance criteria.",
+    supports: "Requirements discovery, gap analysis, prioritisation and validation.",
+    evidenceNote: "At Recruit HK I analyse business and technical requirements, align stakeholders on MVP priorities and define success KPIs.",
+    evidenceTags: ["Discovery", "Prioritisation", "Validation"],
+    evidenceLinks: [{ label: "Recruit HK case study", href: "#recruit-case-study" }],
+    items: [{ name: "Requirements", evidence: ["Recruit HK"] }, { name: "Gap analysis", evidence: ["Recruit HK"] }, { name: "MVP prioritisation", evidence: ["Recruit HK"] }, { name: "KPI definition", evidence: ["Recruit HK"] }],
+  },
+  {
     id: "programming", title: "Programming & Web Foundations", tone: "blue",
     description: "Core programming languages and browser foundations for maintainable software.",
     supports: "Application logic, typed interfaces, data handling, and standards-based web delivery.",

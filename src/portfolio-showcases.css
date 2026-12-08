@@ -1,0 +1,80 @@
+/* Personal identity and the existing interactive engineering scene */
+.hero-signature {
+  font-family: "Crimson Text", Georgia, serif;
+  font-size: clamp(3.25rem, 5.8vw, 5.75rem);
+  line-height: .95;
+  letter-spacing: -.035em;
+  font-weight: 400;
+  margin: 1.4rem 0 .8rem;
+}
+.hero-section .hero-title { font-size: clamp(1.6rem, 3.4vw, 3.2rem); }
+.hero-section .hero-title__software { color: hsl(var(--foreground)); }
+.hero-section .hero-title__security { color: hsl(var(--muted-foreground)); }
+.hero-section .availability-line { display: inline-flex; padding-block: .55rem; border-bottom: 1px solid currentColor; color: hsl(var(--foreground)); }
+.hero-section .capability-scene { border-radius: 0; border-inline: 0; border-block: 1px solid hsl(var(--border)); box-shadow: none; }
+.hero-section .capability-object { border-radius: .4rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-signature { animation: signature-in .48s ease-out both; }
+  .capability-scene:focus-within .capability-scene__network path,
+  .capability-scene:hover .capability-scene__network path { animation: signal-flow 2s linear infinite; }
+}
+@keyframes signature-in { from { transform: translateY(.12em); opacity: .3; } }
+@keyframes signal-flow { to { stroke-dashoffset: -26; } }
+
+/* The gallery mount borrows MINGTO's paper, ink, seal red and fine rules. */
+.mingto-showcase { --ink: hsl(var(--foreground)); --seal: #ab3827; --project-glow: var(--seal); color: var(--ink); }
+.dark .mingto-showcase { --seal: #ff9b82; }
+.mingto-showcase .section-glow { display: none; }
+.mingto-showcase .section-kicker, .mingto-showcase .project-detail__label, .mingto-mark { color: var(--seal); }
+.mingto-showcase .section-heading { font: 600 clamp(2.6rem,6vw,5.8rem)/1 "Crimson Text",Georgia,serif; letter-spacing: -.045em; }
+.mingto-mark { font-family: "PMingLiU","Noto Serif TC",serif; font-weight: 400; margin-right: .15em; }
+.mingto-showcase .section-heading::after { display: none; }
+.mingto-showcase .section-heading + p, .mingto-showcase .project-detail p:last-child { color: var(--ink); }
+.mingto-showcase .status-chip { color: var(--seal); background: transparent; border-color: currentColor; }
+.mingto-showcase .project-overview { display: flex; flex-direction: column; align-items: stretch; gap: 2rem; }
+.mingto-showcase .kinetic-gallery { padding: clamp(.65rem,2vw,1.8rem) 0 1rem; border-block: 1px solid color-mix(in srgb,var(--ink) 35%, transparent); }
+.mingto-showcase .kinetic-gallery::before { display: none; }
+.mingto-showcase .kinetic-gallery__tabs { display: flex; flex-wrap: wrap; justify-content: center; max-width: none; border: 0; background: transparent; box-shadow: none; gap: .3rem; margin-bottom: .4rem; }
+.mingto-showcase .kinetic-gallery__tabs button { color: var(--ink); background: transparent; border-radius: 0; min-height: 44px; }
+.mingto-showcase .kinetic-gallery__tabs button[aria-pressed=true] { color: var(--seal); box-shadow: inset 0 -2px currentColor; }
+.mingto-showcase .kinetic-gallery__figure { border-radius: 3px; color: #292c25; background: #f6f3ea; }
+.mingto-showcase .browser-frame__bar { background: #e6e2d7; color: #46483e; }
+.mingto-showcase .browser-frame__address { background: #f1eee6; }
+.mingto-showcase .browser-frame__address, .mingto-showcase figcaption small { color: #46483e; }
+.mingto-showcase .kinetic-gallery__slide { flex-basis: 87%; }
+.mingto-showcase .kinetic-gallery__figure figcaption { border-top: 1px solid #cec9bd; }
+.mingto-showcase figcaption span { font-family: "Crimson Text",Georgia,serif; font-size: 1.5rem; }
+.mingto-showcase .project-narrative { display: grid; align-items: start; gap: 1.5rem; grid-template-columns: 1fr 1fr 1fr; }
+.mingto-showcase .project-narrative > * { margin-top: 0; }
+.mingto-showcase .surface-chip { color: var(--ink); border-color: color-mix(in srgb,var(--ink) 32%,transparent); background: transparent; }
+.gallery-tools { display: flex; justify-content: center; gap: 1.25rem; margin-top: .35rem; }
+.gallery-tools button { min-height: 44px; font-size: .8rem; text-decoration: underline; text-underline-offset: .25em; }
+.gallery-tools button[aria-pressed=true] { font-weight: bold; }
+.gallery-dialog { margin: auto; width: min(96vw,100rem); max-width: 96vw; max-height: 94dvh; background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
+.gallery-dialog::backdrop { background: rgb(8 12 18 / .86); }
+.gallery-dialog header { display: flex; align-items: center; gap: .6rem; padding: .45rem .8rem; border-bottom: 1px solid hsl(var(--border)); }
+.gallery-dialog h3 { margin-right: auto; font-weight: 600; }
+.gallery-dialog header button { padding: .6rem; font-size: .82rem; }
+.gallery-dialog button[aria-pressed=true] { text-decoration: underline; }
+.gallery-inspection { overflow: auto; max-height: 78dvh; }
+.gallery-inspection img { width: 100%; height: auto; }
+.gallery-inspection[data-zoom=true] img { width: auto; max-width: none; }
+.project-section--stock .kinetic-gallery { border-left: 2px solid var(--project-glow); padding-left: .75rem; }
+.project-section--stock .evidence-grid { gap: 0; border-block: 1px solid hsl(var(--border)); }
+.project-section--stock .evidence-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.project-section--stock .evidence-card + .evidence-card { border-left: 1px solid hsl(var(--border)); }
+@media (min-width: 1024px) {
+  .project-section--stock .project-overview { grid-template-columns: minmax(0,1.6fr) minmax(18rem,.65fr); }
+  .project-section--stock .project-narrative { grid-column: 2; grid-row: 1; }
+  .project-section--stock .kinetic-gallery { grid-column: 1; grid-row: 1; }
+}
+@media (max-width: 700px) {
+  .mingto-showcase .project-narrative { grid-template-columns: 1fr; gap: 1rem; }
+  .mingto-showcase .kinetic-gallery__tabs button { padding-inline: .35rem; gap: .2rem; }
+  .mingto-showcase .kinetic-gallery__tabs button > span { display: none; }
+  .project-section--stock .evidence-card + .evidence-card { border-left: 0; border-top: 1px solid hsl(var(--border)); }
+  .gallery-dialog header { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-gallery__slide, .kinetic-gallery__figure, .capability-object { transition: none; }
+}

@@ -810,7 +810,7 @@ All colors MUST be HSL.
   .skill-connection--purple { --connection-color: hsl(var(--skill-purple)); }
   .skill-connection--red { --connection-color: hsl(var(--skill-red)); }
   .skill-connection[data-active="true"] { opacity: 1; stroke-width: 3.2; filter: drop-shadow(0 0 7px var(--connection-color)); }
-  .skill-tree__column { @apply relative z-10 grid min-w-0 grid-rows-3 gap-2.5; }
+  .skill-tree__column { @apply relative z-10 grid min-w-0 auto-rows-fr gap-2.5; }
   .skill-tree__column .skill-tree-card { @apply h-full p-3; min-height: 0; }
   .skill-tree__column .skill-tree-card__topline { @apply text-[0.58rem]; }
   .skill-tree__column .skill-tree-card__title { @apply mt-1.5 text-[0.92rem]; }

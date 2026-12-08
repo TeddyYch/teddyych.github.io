@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    watch: { ignored: ["**/*.local/**", "**/test-results/**"] },
   },
   plugins: [
     react(),

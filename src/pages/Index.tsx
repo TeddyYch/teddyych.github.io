@@ -1,9 +1,12 @@
+import "@/portfolio-showcases.css";
 import { useEffect } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
+import hkustLogo from "@/assets/logos/hkust-transparent.png";
+import iveLogo from "@/assets/logos/ive-transparent.png";
+import hkmuLogo from "@/assets/logos/hkmu-transparent.png";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Timeline from "@/components/Timeline";
-import SystemsLab from "@/components/SystemsLab";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import CertificateGallery from "@/components/CertificateGallery";
 import CyberBackground from "@/components/CyberBackground";
@@ -80,21 +83,21 @@ const Index = () => {
         <section id="home" aria-labelledby="hero-title" className="hero-section section-grid relative overflow-hidden border-b">
           <div className="section-glow section-glow--hero" aria-hidden="true" />
           <div className="container relative mx-auto px-4 py-14 sm:py-16 lg:py-16 xl:py-14 2xl:py-20">
-            <div className="grid min-w-0 items-center gap-12 xl:grid-cols-[1.05fr_0.95fr] xl:gap-16">
+            <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-x-10">
               <div className="min-w-0">
-                <p className="section-kicker text-skillBlue">Teddy Yiu · Hong Kong</p>
-                <h1 id="hero-title" className="hero-title mt-4 max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-                  <span className="hero-title__software">Business System</span> <span className="hero-title__security">Analyst</span>
-                </h1>
-                <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
-                  I bridge business needs, systems thinking and technical delivery, drawing on my background in accounting, software engineering and computer science.
+                <h1 id="hero-title" className="hero-signature">Teddy Yiu</h1>
+                <p className="mt-5 max-w-[23ch] text-balance text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+                  I work where business decisions become software.
+                </p>
+                <p className="mt-6 max-w-[47ch] text-lg leading-relaxed text-muted-foreground">
+                  I’m a Business System Analyst working on digital transformation in Hong Kong, with a background in accounting and computer science.
                 </p>
 
-                <a className="availability-line w-fit underline-offset-4 hover:underline" href="#systems-lab"><span aria-hidden="true" /> Explore the interactive Systems Lab ↗</a>
-
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Button asChild variant="hero"><a href="#product">View Projects</a></Button>
-                  <Button asChild variant="outline"><a href="#experience">View Experience</a></Button>
+                </div>
+              <HeroSystemVisual />
+              <div className="flex flex-wrap gap-3 lg:col-start-1">
+                  <Button asChild variant="hero"><a href="#recruit-hk">Current work</a></Button>
+                  <Button asChild variant="outline"><a href="#product">Independent projects</a></Button>
                   <Button asChild variant="ghost">
                     <a href={portfolioLinks.github} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
                   </Button>
@@ -102,9 +105,6 @@ const Index = () => {
                     <a href={portfolioLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" /> LinkedIn</a>
                   </Button>
                 </div>
-              </div>
-
-              <HeroSystemVisual />
             </div>
           </div>
         </section>
@@ -112,8 +112,6 @@ const Index = () => {
         <CapabilityReel />
 
         <FeaturedProjects />
-
-        <SystemsLab />
 
         <InteractiveMonogram />
 
@@ -154,12 +152,12 @@ const Index = () => {
                 <CardContent className="relative flex h-full flex-col p-6 sm:p-8 lg:p-10">
                   <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
                     <div className="education-logo education-logo--featured">
-                      <img src="/lovable-uploads/2df912e5-a1b4-4fb8-b336-4246e3ec034c.png" alt="Hong Kong University of Science and Technology logo" width="264" height="224" />
+                      <img src={hkustLogo} alt="Hong Kong University of Science and Technology logo" width="264" height="224" />
                     </div>
                     <div>
                       <p className="section-kicker text-skillBlue">Primary degree</p>
                       <h3 className="mt-3 text-2xl font-bold sm:text-3xl">Hong Kong University of Science and Technology</h3>
-                      <p className="mt-3 text-lg font-semibold">Bachelor of Engineering in Computer Science</p>
+                      <p className="mt-3 text-lg font-semibold">BSc in Computer Science</p>
                       <p className="mt-2 text-muted-foreground">2024 – Expected 2027</p>
                     </div>
                   </div>
@@ -170,13 +168,13 @@ const Index = () => {
               <div className="grid gap-4">
                 <Card className="education-support">
                   <CardContent className="flex items-start gap-4 p-5 sm:p-6">
-                    <div className="education-logo"><img src="/lovable-uploads/03d9e0dd-9eba-46a0-b6c9-0b2c7850b526.png" alt="Institute of Vocational Education logo" width="568" height="455" /></div>
+                    <div className="education-logo"><img src={iveLogo} alt="Institute of Vocational Education logo" width="568" height="455" /></div>
                     <div className="min-w-0"><h3 className="font-bold">Institute of Vocational Education</h3><p className="mt-1 text-sm font-medium">Higher Diploma in Software Engineering</p><p className="mt-2 text-sm text-muted-foreground">2022 – 2024</p></div>
                   </CardContent>
                 </Card>
                 <Card className="education-support">
                   <CardContent className="flex items-start gap-4 p-5 sm:p-6">
-                    <div className="education-logo"><img src="/lovable-uploads/4da1fd42-a1f6-4235-a1f9-7fcc2e1e30f7.png" alt="Hong Kong Metropolitan University logo" width="678" height="645" /></div>
+                    <div className="education-logo"><img src={hkmuLogo} alt="Hong Kong Metropolitan University logo" width="678" height="645" /></div>
                     <div className="min-w-0"><h3 className="font-bold">Hong Kong Metropolitan University</h3><p className="mt-1 text-sm font-medium">Bachelor of Business Administration in Accounting</p><p className="mt-2 text-sm text-muted-foreground">2013 – 2016</p></div>
                   </CardContent>
                 </Card>

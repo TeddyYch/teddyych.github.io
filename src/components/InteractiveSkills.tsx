@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { skillCategories, type SkillCategory } from "@/data/skills";
 
-const leftCategoryIds = ["programming", "backend", "security"];
+const leftCategoryIds = ["systems", "programming", "backend", "security"];
 const rightCategoryIds = ["frontend", "automation", "creative"];
 const toneClasses: Record<SkillCategory["tone"], { card: string; core: string; connection: string }> = {
   blue: { card: "skill-tree-card--blue", core: "skill-core--blue", connection: "skill-connection--blue" },
@@ -140,7 +140,8 @@ export default function InteractiveSkills() {
           {skillCategories.map((category) => {
             const side = leftCategoryIds.includes(category.id) ? "left" : "right";
             const row = (side === "left" ? leftCategoryIds : rightCategoryIds).indexOf(category.id);
-            const y = 84 + (row * 176);
+            const rows = side === "left" ? leftCategoryIds.length : rightCategoryIds.length;
+            const y = (row + 0.5) * 520 / rows;
             const path = side === "left"
               ? `M 352 ${y} C 430 ${y}, 438 260, 505 260`
               : `M 848 ${y} C 770 ${y}, 762 260, 695 260`;

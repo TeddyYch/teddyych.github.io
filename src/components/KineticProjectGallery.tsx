@@ -10,6 +10,7 @@ export type ProjectSlide = {
   title: string;
   detail: string;
   src: string;
+  preview?: string;
   alt: string;
   width: number;
   height: number;
@@ -25,11 +26,16 @@ type KineticProjectGalleryProps = {
 };
 
 export default function KineticProjectGallery({ galleryId, label, slides, onActiveChange }: KineticProjectGalleryProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const inspectButton = useRef<HTMLButtonElement>(null);
+  const [inspecting, setInspecting] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const [paused, setPaused] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const userChangePendingRef = useRef(false);
   const pendingClearTimerRef = useRef<number | null>(null);
-  const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center", duration: 42, skipSnaps: false });
   const reducedMotion = useReducedMotion();
+  const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center", duration: reducedMotion ? 0 : 42, skipSnaps: false });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -112,7 +118,7 @@ export default function KineticProjectGallery({ galleryId, label, slides, onActi
     };
   }, [emblaApi, resetAutoplay, updateSelection]);
 
-  const focusIsInside = focusWithin || Boolean(rootRef.current?.contains(document.activeElement));
+  const focusIsInside = inspecting || paused || focusWithin || Boolean(rootRef.current?.contains(document.activeElement));
 
   useEffect(() => {
     if (!emblaApi || reducedMotion || !visible || hovered || focusIsInside || dragging || tabHidden) return;
@@ -182,7 +188,7 @@ export default function KineticProjectGallery({ galleryId, label, slides, onActi
               <figure className="kinetic-gallery__figure">
                 <div className="browser-frame__bar" aria-hidden="true"><span /><span /><span /><span className="browser-frame__address">{slide.address}</span></div>
                 <div className="kinetic-gallery__image">
-                  <img src={slide.src} alt={slide.alt} width={slide.width} height={slide.height} loading="lazy" decoding="async" draggable={false} />
+                  <img src={slide.src} srcSet={slide.preview ? `${slide.preview} 960w, ${slide.src} ${slide.width}w` : undefined} sizes={slide.preview ? "(max-width: 800px) 90vw, (max-width: 1440px) 82vw, 1200px" : undefined} alt={slide.alt} width={slide.width} height={slide.height} loading="lazy" decoding="async" draggable={false} />
                 </div>
                 <figcaption><span>{slide.title}</span><small>{slide.detail}</small></figcaption>
               </figure>
@@ -196,6 +202,28 @@ export default function KineticProjectGallery({ galleryId, label, slides, onActi
         <p><span>{String(selectedIndex + 1).padStart(2, "0")}</span> / {String(slides.length).padStart(2, "0")} · {slides[selectedIndex].navLabel}</p>
         <button type="button" onClick={() => moveSlide("next")} aria-label={`Next ${label} screenshot`}><ChevronRight aria-hidden="true" /></button>
       </div>
+      <div className="gallery-tools">
+        <button type="button" ref={inspectButton} onClick={() => {
+          setZoomed(false);
+          setInspecting(true);
+          dialog.current?.showModal();
+        }}>Inspect screenshot ↗</button>
+        {!reducedMotion && <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>Pause autoplay</button>}
+      </div>
+      <dialog ref={dialog} className="gallery-dialog" aria-labelledby={galleryId + "-inspect-title"} onClose={() => {
+        setInspecting(false);
+        inspectButton.current?.focus({ preventScroll: true });
+      }}>
+        {inspecting && <>
+          <header><h3 id={galleryId + "-inspect-title"}>{label} / {slides[selectedIndex].navLabel}</h3>
+            <button type="button" aria-pressed={zoomed} onClick={() => setZoomed(v => !v)}>Actual size</button>
+            <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+          </header>
+          <div className="gallery-inspection" data-zoom={zoomed} tabIndex={0} aria-label="Scrollable screenshot">
+            <img src={slides[selectedIndex].src} alt={slides[selectedIndex].alt} width={slides[selectedIndex].width} height={slides[selectedIndex].height} />
+          </div>
+        </>}
+      </dialog>
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
     </div>
   );

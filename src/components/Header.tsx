@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 const navigationItems = [
   { label: "Home", href: "#home" },
   { label: "Projects", href: "#product" },
-  { label: "Systems Lab", href: "#systems-lab" },
   { label: "Experience", href: "#experience" },
   { label: "Skills", href: "#skills" },
   { label: "Education", href: "#education" },

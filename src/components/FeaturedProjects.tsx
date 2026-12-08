@@ -9,45 +9,66 @@ const stockTechnologies = ["Python", "Streamlit", "SQLite", "yfinance", "SEC & I
 
 const mingtoSlides: ProjectSlide[] = [
   {
-    id: "home",
-    navLabel: "Homepage",
-    address: "MINGTO HK / Home",
-    title: "Product homepage",
-    detail: "Start a guided reading. The React interface collects structured input across pages.",
-    src: "/projects/mingto/mingto-home-desktop.jpg",
-    alt: "MINGTO HK homepage showing the personalised cultural-analysis product interface",
-    width: 1896,
-    height: 903,
+    "id": "home",
+    "navLabel": "Home",
+    "title": "Your life. Your own orbit.",
+    "address": "MINGTO HK / Home",
+    "detail": "BaZi and Zi Wei through a contemporary Hong Kong lens. The orbital illustration introduces the reading experience.",
+    "src": "/projects/mingto/home.webp",
+    "preview": "/projects/mingto/home-960.webp",
+    "alt": "Ivory homepage with Chinese serif lettering, a vermilion headline and orbital illustration",
+    "width": 1901,
+    "height": 898
   },
   {
-    id: "report",
-    navLabel: "Report",
-    address: "MINGTO HK / Report",
-    title: "Report workflow",
-    detail: "Explore a personalised report. REST API results supply the calculations and visualisations.",
-    src: "/projects/mingto/mingto-report-desktop.jpg",
-    alt: "MINGTO HK structured report workflow displaying personalised analysis results",
-    width: 1900,
-    height: 904,
+    "id": "zodiac",
+    "navLabel": "Zodiac",
+    "title": "A reading from one date",
+    "address": "MINGTO HK / Zodiac",
+    "detail": "A date entry leads to a zodiac reading and an optional deeper chart.",
+    "src": "/projects/mingto/zodiac.webp",
+    "preview": "/projects/mingto/zodiac-960.webp",
+    "alt": "Date entry above a forest-green zodiac reading with a dragon emblem",
+    "width": 1897,
+    "height": 897
   },
   {
-    id: "oracle",
-    navLabel: "Oracle",
-    address: "MINGTO HK / Oracle",
-    title: "Oracle interaction",
-    detail: "Explore the oracle deck. The card interface uses 3D interaction for self-reflection.",
-    src: "/projects/mingto/mingto-oracle-desktop.jpg",
-    alt: "MINGTO HK oracle-card interface showing the interactive 3D experience",
-    width: 1898,
-    height: 901,
+    "id": "portrait",
+    "navLabel": "Four pillars",
+    "title": "A portrait in time",
+    "address": "MINGTO HK / Four pillars",
+    "detail": "A fictional example pairs the four pillars and five-element distribution with a short Cantonese interpretation.",
+    "src": "/projects/mingto/portrait.webp",
+    "preview": "/projects/mingto/portrait-960.webp",
+    "alt": "Four-column birth chart, five-element chart and personalised reading in Cantonese",
+    "width": 1901,
+    "height": 900
   },
+  {
+    "id": "today",
+    "navLabel": "Today",
+    "title": "Five elements in everyday life",
+    "address": "MINGTO HK / Today",
+    "detail": "A daily reading brings an element, a concrete suggestion and two practical prompts into one view.",
+    "src": "/projects/mingto/today.webp",
+    "preview": "/projects/mingto/today-960.webp",
+    "alt": "Metal element beside daily guidance and two Cantonese reflection prompts",
+    "width": 1898,
+    "height": 902
+  },
+  {
+    "id": "temple",
+    "navLabel": "Temple",
+    "title": "Explore the temple courtyard",
+    "address": "MINGTO HK / Temple",
+    "detail": "Numbered locations, an inset map and navigation controls guide a visit through a three-dimensional temple.",
+    "src": "/projects/mingto/temple.webp",
+    "preview": "/projects/mingto/temple-960.webp",
+    "alt": "Interactive 3D Chinese temple courtyard with numbered waypoints and a map",
+    "width": 1894,
+    "height": 898
+  }
 ];
-
-const mingtoEvidence = [
-  { label: "Product", tone: "blue", text: "Personalised, multi-page cultural-analysis and self-reflection flows with structured results and feedback collection." },
-  { label: "Engineering", tone: "green", text: "A React and TypeScript interface connected to REST APIs and PostgreSQL-backed workflows, built with Vite and deployed on Vercel." },
-  { label: "Interaction", tone: "purple", text: "Interactive visualisations and a 3D oracle-card experience extend the reports beyond static content." },
-] as const;
 
 const stockEvidence = [
   { label: "Research", tone: "blue", text: "Market data, news, and filings are assembled into a repeatable workflow with explicit source handling and saved analysis." },
@@ -97,15 +118,15 @@ export default function FeaturedProjects() {
 
   return (
     <div id="product" className="scroll-mt-20">
-      <section aria-labelledby="product-title" className="project-section relative overflow-hidden py-20 sm:py-28" data-gallery-active={activeMingtoSlide}>
+      <section aria-labelledby="product-title" className="project-section mingto-showcase section-grid relative overflow-hidden py-20 sm:py-28" data-gallery-active={activeMingtoSlide}>
         <div className="section-glow project-section__glow" aria-hidden="true" />
         <div className="container relative mx-auto px-4">
           <div className="mb-12 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <p className="section-kicker text-skillBlue">Selected work · 01</p>
-              <h2 id="product-title" className="section-heading section-heading--project mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><span className="heading-accent heading-accent--orange">MINGTO HK</span> / Hong Kong Insights</h2>
+              <p className="section-kicker text-skillBlue">Independent product · Hong Kong</p>
+              <h2 id="product-title" className="section-heading section-heading--project mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><span lang="zh-HK" className="mingto-mark">命途</span> MINGTO HK</h2>
               <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                A guided reading experience that brings Hong Kong cultural interpretation into personalised reports and an interactive oracle deck.
+                Explore BaZi and Zi Wei through Cantonese readings, daily reflections and a navigable 3D temple.
               </p>
             </div>
             <span className="status-chip status-chip--orange">In Development</span>
@@ -113,14 +134,15 @@ export default function FeaturedProjects() {
 
           <article className="project-case">
             <div className="project-overview">
+              <KineticProjectGallery galleryId="mingto" label="MINGTO HK" slides={mingtoSlides} onActiveChange={setActiveMingtoSlide} />
               <div className="project-narrative">
                 <div className="project-detail">
-                  <p className="project-detail__label">Purpose</p>
-                  <p>Give readers a way to explore a personal reading in stages, revisit the results and share feedback.</p>
+                  <p className="project-detail__label">Product approach</p>
+                  <p>Start with one date or explore a sample chart. The reading pairs each interpretation with its underlying pillars and elements.</p>
                 </div>
                 <div className="project-detail mt-6">
                   <p className="project-detail__label">My role</p>
-                  <p>I built the multi-page React interface, connected it to report APIs, implemented interactive visualisations and set up deployment.</p>
+                  <p>I connected the React reading flows to REST APIs and PostgreSQL-backed reports, built interactive visualisations and configured deployment on Vercel.</p>
                 </div>
                 <ProjectTechnology label="MINGTO technology stack" technologies={mingtoTechnologies} />
                 {(portfolioLinks.mingtoLive || portfolioLinks.mingtoRepository) && (
@@ -131,9 +153,9 @@ export default function FeaturedProjects() {
                 )}
               </div>
 
-              <KineticProjectGallery galleryId="mingto" label="MINGTO HK" slides={mingtoSlides} onActiveChange={setActiveMingtoSlide} />
+
             </div>
-            <ProjectEvidence items={mingtoEvidence} />
+
           </article>
         </div>
       </section>
@@ -142,10 +164,10 @@ export default function FeaturedProjects() {
         <div className="section-glow project-section__glow" aria-hidden="true" />
         <div className="container relative mx-auto px-4">
           <div className="mb-12 max-w-3xl">
-            <p className="section-kicker text-skillPurple">Selected work · 02</p>
+            <p className="section-kicker text-skillPurple">Independent software · Financial research</p>
             <h2 id="stock-project-title" className="section-heading section-heading--stock mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><span className="heading-accent heading-accent--blue">Stock Thesis</span> Monitor</h2>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              An explainable research and decision-support tool that combines market data, news, filings, and thesis logic into a structured stock-monitoring workflow.
+              Follow a stock thesis from the first market signal through source-weighted news to a saved research decision.
             </p>
           </div>
 
