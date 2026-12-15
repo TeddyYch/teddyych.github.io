@@ -11,27 +11,23 @@ const items = [
   { label: "Validate research signals", tone: "teal" },
 ] as const;
 
-function ReelGroup() {
-  return (
-    <div className="capability-reel__group">
-      {items.map((item) => (
-        <span key={item.label} className={`capability-reel__item capability-reel__item--${item.tone}`}>
-          <span aria-hidden="true" />{item.label}
-        </span>
-      ))}
-    </div>
-  );
-}
+const rows = [items.slice(0, 5), items.slice(5)];
 
 export default function CapabilityReel() {
   return (
-    <section className="capability-reel" aria-label="Capability summary" tabIndex={0}>
-      <ul className="sr-only">
-        {items.map((item) => <li key={item.label}>{item.label}</li>)}
-      </ul>
-      <div className="capability-reel__viewport" aria-hidden="true">
-        <div className="capability-reel__track capability-reel__track--front"><ReelGroup /><ReelGroup /></div>
-      </div>
+    <section className="capability-reel" aria-label="Capability summary">
+      {rows.map((row, index) => (
+        <div key={index} className={`capability-reel__ribbon ${index === 0 ? "capability-reel__ribbon--primary" : "capability-reel__ribbon--secondary"}`}>
+          <span className="capability-reel__index" aria-hidden="true">{index === 0 ? "01" : "02"}</span>
+          <ul className="capability-reel__track" role="list">
+            {row.map(({ label, tone }) => (
+              <li key={label} className="capability-reel__item" data-tone={tone}>
+                <span aria-hidden="true" />{label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

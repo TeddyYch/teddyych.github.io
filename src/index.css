@@ -571,22 +571,76 @@ All colors MUST be HSL.
   .security-orbit svg { @apply relative z-10 size-4 text-skillOrange; }
   .security-orbit::after { content: ""; @apply absolute h-px w-8 origin-left bg-skillOrange/65; transform: translateX(1rem) rotate(-38deg); animation: radar-sweep 7s linear infinite; }
 
-  /* Kinetic interaction layer: contained seamless capability reel */
-  .capability-reel { @apply relative overflow-hidden border-b border-t bg-background/55 py-1.5 outline-none; }
-  .capability-reel:focus-visible { box-shadow: inset 0 0 0 2px hsl(var(--ring)); }
-  .capability-reel__viewport { @apply relative overflow-hidden; mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent); }
-  .capability-reel__track { @apply flex w-max will-change-transform; }
-  .capability-reel__track--front { opacity: 0.56; animation: reel-loop 134.4s linear infinite; }
-  .capability-reel__group { @apply flex shrink-0 items-center; padding-right: 1.5rem; }
-  .capability-reel__item { @apply flex shrink-0 items-center gap-2 px-4 font-display text-[0.6rem] font-semibold uppercase tracking-[0.18em] sm:px-5 sm:text-[0.65rem]; color: var(--reel-color); }
-  .capability-reel__item > span { @apply size-1 rounded-full; background: var(--reel-color); box-shadow: 0 0 7px color-mix(in srgb, var(--reel-color) 45%, transparent); }
-  .capability-reel__item--blue { --reel-color: hsl(var(--skill-blue)); }
-  .capability-reel__item--purple { --reel-color: hsl(var(--skill-purple)); }
-  .capability-reel__item--orange { --reel-color: hsl(var(--skill-orange)); }
-  .capability-reel__item--teal { --reel-color: hsl(var(--skill-teal)); }
-  .capability-reel__item--green { --reel-color: hsl(var(--skill-green)); }
-  .capability-reel__item--red { --reel-color: hsl(var(--skill-red)); }
-  .capability-reel:hover .capability-reel__track, .capability-reel:focus-within .capability-reel__track { animation-play-state: paused; }
+  /* Capability ribbons: existing portfolio colours, two independent motion layers. */
+  .capability-reel {
+    @apply relative isolate grid gap-2;
+    width: min(calc(100% - 2rem), 83rem);
+    margin: 0 auto;
+    padding-block: 0.9rem 1.65rem;
+  }
+
+  .capability-reel__ribbon {
+    --ribbon-tint: var(--skill-blue);
+    --ribbon-angle: 0deg;
+    @apply flex min-w-0 items-stretch rounded-sm border;
+    border-color: hsl(var(--ribbon-tint) / 0.28);
+    background: linear-gradient(102deg, hsl(var(--ribbon-tint) / 0.13), hsl(var(--ribbon-tint) / 0.045) 69%), hsl(var(--background));
+    box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.03), 0 4px 12px hsl(var(--ribbon-tint) / 0.075);
+  }
+
+  .capability-reel__ribbon--secondary { --ribbon-tint: var(--skill-teal); }
+  .capability-reel__index {
+    @apply grid shrink-0 place-items-center border-r px-2.5 font-mono text-[0.65rem] font-semibold tabular-nums tracking-widest sm:px-3;
+    color: hsl(var(--foreground) / 0.68);
+    border-color: hsl(var(--ribbon-tint) / 0.25);
+    background: hsl(var(--ribbon-tint) / 0.10);
+  }
+
+  .capability-reel__track {
+    @apply m-0 flex flex-1 list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 sm:gap-x-5 sm:px-4;
+  }
+
+  .capability-reel__item {
+    @apply flex items-center gap-1.5 whitespace-nowrap font-display text-[0.67rem] font-semibold uppercase tracking-[0.085em] sm:gap-2 sm:text-[0.74rem] sm:tracking-[0.12em];
+    color: hsl(var(--foreground) / 0.9);
+  }
+
+  .capability-reel__item > span {
+    @apply size-1 shrink-0 rounded-full;
+    background: var(--reel-color);
+    box-shadow: 0 0 6px var(--reel-color);
+  }
+  .capability-reel__item[data-tone="blue"] { --reel-color: hsl(var(--skill-blue)); }
+  .capability-reel__item[data-tone="purple"] { --reel-color: hsl(var(--skill-purple)); }
+  .capability-reel__item[data-tone="orange"] { --reel-color: hsl(var(--skill-orange)); }
+  .capability-reel__item[data-tone="teal"] { --reel-color: hsl(var(--skill-teal)); }
+  .capability-reel__item[data-tone="green"] { --reel-color: hsl(var(--skill-green)); }
+  @media (min-width: 1024px) {
+    .capability-reel { gap: 0.45rem; padding-block: 1rem 2.05rem; }
+    .capability-reel__ribbon { width: 94%; transform: rotate(var(--ribbon-angle)); }
+    .capability-reel__ribbon--primary { --ribbon-angle: -0.75deg; justify-self: start; }
+    .capability-reel__ribbon--secondary { --ribbon-angle: 0.85deg; justify-self: end; }
+    .capability-reel__track { justify-content: space-evenly; gap: 0.4rem 0.72rem; padding-block: 0.8rem; }
+  }
+
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #home .hero-parallax-visual,
+    #home .capability-reel__ribbon {
+      transition: transform 280ms cubic-bezier(0.2, 0.72, 0.26, 1);
+    }
+
+    #home .hero-parallax-visual {
+      transform: translate3d(calc(var(--hero-pointer-x, 0) * 7px), calc(var(--hero-pointer-y, 0) * 5px), 0);
+    }
+
+    #home .capability-reel__ribbon--primary {
+      transform: translate3d(calc(var(--hero-pointer-x, 0) * -12px), calc(var(--hero-pointer-y, 0) * -3px), 0) rotate(var(--ribbon-angle));
+    }
+
+    #home .capability-reel__ribbon--secondary {
+      transform: translate3d(calc(var(--hero-pointer-x, 0) * 9px), calc(var(--hero-pointer-y, 0) * 3px), 0) rotate(var(--ribbon-angle));
+    }
+  }
 
   /* Kinetic interaction layer: shared draggable project galleries */
   .project-section { --project-glow: hsl(var(--skill-orange)); }
@@ -902,7 +956,6 @@ All colors MUST be HSL.
 
 @keyframes rail-travel { 0%, 100% { left: 12%; opacity: 0.45; } 50% { left: calc(88% - 0.5rem); opacity: 1; } }
 @keyframes radar-sweep { to { transform: translateX(1rem) rotate(322deg); } }
-@keyframes reel-loop { to { transform: translateX(-50%); } }
 
 @layer utilities {
   .story-link {
@@ -924,5 +977,4 @@ All colors MUST be HSL.
     transition-duration: 0.01ms !important;
   }
 
-  .capability-reel__track { animation: none !important; transform: none !important; }
 }

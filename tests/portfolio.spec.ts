@@ -16,7 +16,7 @@ test("desktop interactions survive navigation and theme changes", async ({ page 
   await expect(page.getByRole("link", { name: "Explore MINGTO HK" })).toHaveAttribute("href", "#product");
   await page.mouse.move(220, 180);
   await expect(page.locator(".pointer-events-none.fixed").first()).toHaveAttribute("style", /--x:/);
-  await expect(page.locator(".capability-reel__track")).toHaveCSS("animation-name", "reel-loop");
+  await expect(page.locator(".capability-reel__ribbon")).toHaveCount(2);
 
   for (const gallery of await page.locator(".kinetic-gallery").all()) {
     const views = gallery.locator(".kinetic-gallery__tabs button");
@@ -99,6 +99,36 @@ test("mobile navigation, inline evidence and reduced motion", async ({ page }) =
   await page.getByRole("button", { name: /Security Operations/ }).press("Enter");
   await expect(page.locator(".skill-tree__mobile .skill-tree-card__inline-detail")).toContainText("HKT");
   await expect(page.locator(".ty-fallback")).toBeVisible();
-  await expect(page.locator(".capability-reel__track")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".capability-reel__ribbon--primary")).toHaveCSS("transform", "none");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("hero ribbons and desk respond to the mouse and reset without motion on request", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator("#home");
+  const first = hero.locator(".capability-reel__ribbon--primary");
+  const second = hero.locator(".capability-reel__ribbon--secondary");
+  const desk = hero.locator(".hero-parallax-visual");
+  const transform = (selector: typeof first) => selector.evaluate(el => getComputedStyle(el).transform);
+  await expect(hero.getByRole("listitem")).toHaveCount(10);
+  expect(await first.evaluate(el => getComputedStyle(el).borderTopColor))
+    .not.toBe(await second.evaluate(el => getComputedStyle(el).borderTopColor));
+  const baseline = await Promise.all([transform(first), transform(second), transform(desk)]);
+
+  await page.mouse.move(1300, 250);
+  await expect.poll(() => transform(first)).not.toBe(baseline[0]);
+  await expect.poll(() => transform(second)).not.toBe(baseline[1]);
+  await expect.poll(() => transform(desk)).not.toBe(baseline[2]);
+
+  await page.mouse.move(20, 20);
+  await expect.poll(() => transform(first)).toBe(baseline[0]);
+  await expect.poll(() => transform(second)).toBe(baseline[1]);
+  await expect.poll(() => transform(desk)).toBe(baseline[2]);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(1300, 250);
+  await expect(desk).toHaveCSS("transform", "none");
+  await expect(first).toHaveCSS("transform", baseline[0]);
+  await expect(second).toHaveCSS("transform", baseline[1]);
+  await expect(hero).not.toHaveAttribute("style", /--hero-pointer/);
 });

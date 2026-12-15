@@ -1,5 +1,5 @@
 import "@/portfolio-showcases.css";
-import { useEffect } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 import hkustLogo from "@/assets/logos/hkust-transparent.png";
 import iveLogo from "@/assets/logos/ive-transparent.png";
@@ -22,6 +22,42 @@ const pageTitle = "Teddy Yiu — Business System Analyst";
 const pageDescription = "Business System Analyst with a background in accounting, software engineering and computer science. Explore my software projects and systems analysis work.";
 
 const Index = () => {
+  const heroRef = useRef<HTMLElement>(null);
+  const motionQuery = useRef<MediaQueryList | null>(null);
+  const motionFrame = useRef<number | null>(null);
+
+  function resetHeroMotion() {
+    if (motionFrame.current !== null) cancelAnimationFrame(motionFrame.current);
+    motionFrame.current = null;
+    const hero = heroRef.current;
+    hero?.style.removeProperty("--hero-pointer-x");
+    hero?.style.removeProperty("--hero-pointer-y");
+  }
+
+  useEffect(() => {
+    const motion = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    motionQuery.current = motion;
+    motion.addEventListener("change", resetHeroMotion);
+    return () => {
+      motion.removeEventListener("change", resetHeroMotion);
+      resetHeroMotion();
+    };
+  }, []);
+
+  function moveHero(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType !== "mouse" || !motionQuery.current?.matches) return;
+    const { clientX, clientY, currentTarget } = event;
+    if (motionFrame.current !== null) cancelAnimationFrame(motionFrame.current);
+    motionFrame.current = requestAnimationFrame(() => {
+      const bounds = currentTarget.getBoundingClientRect();
+      const axis = (position: number, start: number, size: number) =>
+        Math.max(-1, Math.min(1, ((position - start) / size) * 2 - 1));
+      currentTarget.style.setProperty("--hero-pointer-x", axis(clientX, bounds.left, bounds.width).toFixed(3));
+      currentTarget.style.setProperty("--hero-pointer-y", axis(clientY, bounds.top, bounds.height).toFixed(3));
+      motionFrame.current = null;
+    });
+  }
+
   useEffect(() => {
     document.title = pageTitle;
 
@@ -80,7 +116,7 @@ const Index = () => {
       <main id="main-content" tabIndex={-1}>
         <CyberBackground />
 
-        <section id="home" aria-labelledby="hero-title" className="hero-section section-grid relative flex flex-col overflow-hidden lg:min-h-[calc(100svh-4rem)]">
+        <section ref={heroRef} id="home" aria-labelledby="hero-title" onPointerMove={moveHero} onPointerLeave={resetHeroMotion} onPointerCancel={resetHeroMotion} className="hero-section section-grid relative flex flex-col overflow-hidden lg:min-h-[calc(100svh-4rem)]">
           <div className="section-glow section-glow--hero" aria-hidden="true" />
           <div className="container relative mx-auto my-auto px-4 py-14 sm:py-16 lg:py-16 xl:py-14 2xl:py-20">
             <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-x-10">

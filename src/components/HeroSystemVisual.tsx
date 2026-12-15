@@ -44,7 +44,7 @@ export default function HeroSystemVisual() {
 
   return <aside className="desk" aria-labelledby="desk-heading">
     <h2 id="desk-heading">On my desk</h2>
-    <div className="desk-stage" role="group" aria-label="Explore objects on my desk">
+    <div className="desk-stage hero-parallax-visual" role="group" aria-label="Explore objects on my desk">
       {objects.map(item => <button key={item.id} type="button" className={`desk-object desk-${item.id}`}
         aria-pressed={active === item.id} aria-controls="desk-detail"
         onPointerEnter={event => { if (event.pointerType === "mouse") setActive(item.id); }}
