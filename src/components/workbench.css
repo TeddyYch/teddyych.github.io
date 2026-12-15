@@ -71,7 +71,7 @@
   cursor: grab;
   padding: clamp(1.05rem, 2vw, 1.95rem) clamp(1.05rem, 2.2vw, 2.15rem) 1.55rem;
   margin-right: -.5rem;
-  min-height: clamp(16.25rem, 34.3vh, 23.2rem);
+  min-height: var(--desk-sheet-height, clamp(16.25rem, 34.3vh, 23.2rem));
   color: var(--paper-ink);
   --curl-size: calc(clamp(2.65rem, 4.25vw, 4.35rem) + var(--lift-progress, 0) * clamp(2.1rem, 5.4vw, 5.7rem));
   user-select: none;
@@ -265,7 +265,7 @@
     linear-gradient(144deg, hsl(205 18% 45%), transparent 69%),
     var(--note);
   box-shadow: 0 8px 17px hsl(222 53% 3% / .45), inset 0 0 0 1px hsl(198 29% 78% / .18);
-  transform: rotate(-1.3deg) skewX(1.4deg);
+  transform: rotate(var(--note-start-tilt, -1.3deg)) skewX(1.4deg);
 }
 .decision-desk__note-main { grid-column: 2; grid-row: 1; }
 .decision-desk__note-main > .decision-desk__small,
@@ -349,7 +349,7 @@
   cursor: pointer;
 }
 .decision-desk__artifacts:not([data-page="0"]) {
-  min-height: calc(clamp(16.25rem, 34.3vh, 23.2rem) + 2.43rem);
+  min-height: calc(var(--desk-sheet-height, clamp(16.25rem, 34.3vh, 23.2rem)) + 3.21rem);
 }
 .decision-desk__artifacts:not([data-page="0"]) .decision-desk__paper .decision-desk__small {
   padding: 0;
@@ -358,7 +358,7 @@
 .decision-desk__artifacts:not([data-page="0"]) .decision-desk__lift { display: none; }
 .decision-desk__corner-hint { left: 33%; bottom: .88rem; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .decision-desk__paper--0:hover:not([data-dragging]) {
+  .decision-desk__artifacts:not([data-lifting]) .decision-desk__paper--0:hover:not([data-dragging]) {
     --curl-size: clamp(3.35rem, 6.6vw, 6rem);
     transform: translateY(-5px) rotate(-5.4deg) skewX(-5deg);
   }
@@ -400,18 +400,70 @@
 }
 
 
-/* The backing paper squares up when it becomes the reading surface. */
-.decision-desk__artifacts:not([data-page="0"]) .decision-desk__note {
-  transform: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .decision-desk__note { transition: transform .32s cubic-bezier(.2,.72,.26,1); }
+/* The warm sheet turns first; the blue sheet subtly settles behind it. */
+.decision-desk__artifacts {
+  --note-start-tilt: -1.5deg;
+  --note-settle: clamp(0, (var(--lift-progress, 0) - .38) * 1.613, 1);
+  --underlay-reveal: clamp(0, (var(--lift-progress, 0) - .24) * 1.67, 1);
 }
 
+.decision-desk__artifacts:not([data-page="0"]) {
+  --note-settle: 1;
+  --underlay-reveal: 1;
+}
+
+.decision-desk__artifacts .decision-desk__note {
+  transform:
+    translateY(calc(var(--note-settle) * 2px))
+    rotate(calc(var(--note-start-tilt) + var(--note-settle) * .86deg))
+    skewX(calc(1.4deg - var(--note-settle) * .98deg));
+}
+.decision-desk__artifacts[data-page="0"] .decision-desk__ticket::before,
+.decision-desk__corner-hint { opacity: calc(1 - var(--underlay-reveal)); }
 
 @media (min-width: 541px) {
-  .decision-desk__artifacts:not([data-page="0"]) .decision-desk__underlay {
+  .decision-desk__underlay {
     align-self: start;
     margin-top: clamp(2rem, 4.2vw, 3.65rem);
+    opacity: var(--underlay-reveal);
   }
+
+  .decision-desk__artifacts {
+    min-height: calc(var(--desk-sheet-height, clamp(16.25rem, 34.3vh, 23.2rem)) + 3.21rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .decision-desk__artifacts[data-page="0"] .decision-desk__paper--0 {
+    --travel: var(--lift-progress, 0);
+    --departure: clamp(0, (var(--travel) - .45) * 1.818, 1);
+    transform:
+      translate3d(calc(-16px * var(--travel) + 35px * var(--departure)), calc(-3px - 13px * var(--travel) + 18px * var(--departure)), calc(var(--travel) * 12px))
+      rotate(calc(-5.2deg - 4deg * var(--travel) + 5.2deg * var(--departure)))
+      skewX(calc(-5deg + 4deg * var(--departure)))
+      rotateY(calc(var(--travel) * -42deg))
+      rotateX(calc(var(--travel) * 21deg))
+      scale(calc(1 - .56 * var(--departure)));
+    opacity: calc(1 - .98 * clamp(0, (var(--travel) - .66) * 2.941, 1));
+  }
+
+  .decision-desk__artifacts[data-lifting] .decision-desk__paper,
+  .decision-desk__artifacts .decision-desk__paper[data-dragging] { transition: none; }
+
+  .decision-desk__paper--1 { animation: decision-desk-tab-in .28s cubic-bezier(.22,.61,.36,1) both; }
+}
+
+@keyframes decision-desk-tab-in {
+  from { opacity: 0; transform: translate(-.25rem,-.3rem) rotate(-7deg); }
+  to { opacity: 1; transform: rotate(-4deg); }
+}
+
+@media (max-width: 540px) {
+  .decision-desk__artifacts { --note-start-tilt: -1.45deg; }
+  .decision-desk__artifacts[data-page="0"] .decision-desk__paper { --curl-size: calc(3rem + var(--lift-progress, 0) * 3.3rem); }
+}
+
+
+@media (min-width: 1024px) {
+  .decision-desk { --desk-sheet-height: clamp(16.25rem, 37vh, 24.6rem); }
 }

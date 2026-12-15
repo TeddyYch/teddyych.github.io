@@ -189,21 +189,25 @@ test("the request sheet can be lifted with a mouse or tapped, and ribbons rotate
   await phone.close();
 });
 
-test("desktop ribbons follow the hero content without a forced viewport gap", async ({ page }) => {
-  for (const viewport of [{ width: 1207, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+test("desktop first screen ends with ribbons and the project board starts below the fold", async ({ page }) => {
+  for (const viewport of [{ width: 1207, height: 800 }, { width: 1440, height: 900 }, { width: 1882, height: 902 }, { width: 1920, height: 1080 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const hero = page.locator("#home");
     await expect(hero).not.toContainText("job ads");
     await page.evaluate(() => document.fonts.ready);
-    const gap = await hero.evaluate(element => {
+    const bounds = await hero.evaluate(element => {
       const content = element.querySelector(".hero-layout")!.getBoundingClientRect();
-      const upper = element.querySelector(".capability-reel__ribbon--primary")!;
+      const upper = element.querySelector(".capability-reel__ribbon--primary")! as HTMLElement;
       const ribbon = upper.getBoundingClientRect();
-      return ribbon.top + (ribbon.height - (upper as HTMLElement).offsetHeight) / 2 - content.bottom;
+      const next = document.querySelector(".selected-work")!.getBoundingClientRect();
+      return { gap: ribbon.top + (ribbon.height - upper.offsetHeight) / 2 - content.bottom, next: next.top, heroEnd: element.getBoundingClientRect().bottom };
     });
-    expect(gap).toBeGreaterThanOrEqual(22);
-    expect(gap).toBeLessThanOrEqual(42);
+    expect(bounds.gap).toBeGreaterThanOrEqual(20);
+    expect(bounds.gap).toBeLessThanOrEqual(72);
+    expect(bounds.next).toBeGreaterThanOrEqual(viewport.height - .5);
+    expect(bounds.heroEnd).toBeLessThanOrEqual(viewport.height + 18);
+    await expect(page.getByRole("heading", { name: "Selected work" })).not.toBeInViewport();
   }
 });
 
@@ -213,7 +217,7 @@ test("selected work shows exactly three cases and each row goes to its existing 
   const links = board.getByRole("link");
   await expect(links).toHaveCount(3);
   await board.scrollIntoViewIfNeeded();
-  await expect(board).toHaveAttribute("data-entered", "");
+  await expect(board).toHaveAttribute("data-in-view", "");
   for (const [i, hash] of ["#recruit-case-study", "#product", "#stock-monitor"].entries()) {
     const row = links.nth(i);
     await expect(row).toHaveAttribute("href", hash);
@@ -233,10 +237,76 @@ test("selected work shows exactly three cases and each row goes to its existing 
   await phone.close();
 });
 
-test("the decision note lays flat after the request is lifted", async ({ page }) => {
+test("the board flips to new contributions with an early first flip and 3.6-second cadence without changing project names", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/");
+  const board = page.getByRole("navigation", { name: "Selected work" });
+  const current = board.locator(".selected-work__current").first();
+  await expect(board).not.toHaveAttribute("data-in-view", "");
+  await page.clock.runFor(6100);
+  await expect(board).toHaveAttribute("data-cycle", "0");
+  await board.scrollIntoViewIfNeeded();
+  await expect(board).toHaveAttribute("data-in-view", "");
+
+  await page.clock.runFor(1000);
+  await expect(current).toHaveText("Map requirements");
+  await page.clock.runFor(750);
+  await expect(current).toHaveText("Compare vendors");
+  await expect(board.locator(".selected-work__flap--top").first()).toHaveText("Map requirements");
+  await expect(board.locator(".selected-work__name").first()).toHaveText("Recruit HK");
+  await page.clock.runFor(3000);
+  await expect(current).toHaveText("Compare vendors");
+  await page.clock.runFor(700);
+  await expect(current).toHaveText("Prioritise MVP scope");
+  await page.clock.runFor(3600);
+  await expect(current).toHaveText("Map requirements");
+
+  await board.getByRole("button", { name: "Pause board" }).click();
+  await page.clock.runFor(6500);
+  await expect(board).toHaveAttribute("data-cycle", "3");
+  await board.getByRole("button", { name: "Resume board" }).click();
+  await page.getByRole("heading", { level: 1 }).scrollIntoViewIfNeeded();
+  await expect(board).not.toHaveAttribute("data-in-view", "");
+  await page.clock.runFor(6500);
+  await expect(board).toHaveAttribute("data-cycle", "3");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(board.getByRole("button", { name: "Pause board" })).toHaveCount(0);
+  await expect(board.locator(".selected-work__flap")).toHaveCount(0);
+});
+
+test("the warm paper moves first and the note settles without becoming square", async ({ page }) => {
+  await page.goto("/");
+  const deck = page.locator(".decision-desk__artifacts");
   const note = page.getByRole("article", { name: "Decision note" });
-  expect(await note.evaluate(el => getComputedStyle(el).transform)).not.toBe("none");
-  await page.getByRole("button", { name: "Lift the request" }).click();
-  await expect(note).toHaveCSS("transform", "none");
+  const paper = page.getByRole("button", { name: "Lift the request" });
+  const angle = () => note.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).b);
+  const initial = await angle();
+  await paper.click();
+  await expect(deck).toHaveAttribute("data-lifting", "forward");
+  await expect(deck).toHaveAttribute("data-page", "0");
+  const first = await angle();
+  expect(Math.abs(first - initial)).toBeLessThan(.004);
+  await expect(deck).toHaveAttribute("data-page", "1");
+  const final = await angle();
+  expect(final).toBeGreaterThan(initial + .009);
+  expect(final).toBeLessThan(-.007);
+  await expect(page.getByText("A draft should never overwrite the live record.")).toBeVisible();
+});
+
+test("the original contact actions reveal once and the footer link returns to the top", async ({ page }) => {
+  await page.goto("/");
+  const contact = page.locator("#contact");
+  const panel = contact.locator(".contact-panel");
+  await expect(panel).not.toHaveAttribute("data-revealed", "");
+  await page.getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(panel).toHaveAttribute("data-revealed", "");
+  for (const name of ["Email", "GitHub", "LinkedIn"]) {
+    await expect(contact.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Back to top", exact: true }).press("Enter");
+  await expect(page).toHaveURL(/#top$/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(panel.locator("div").first()).toHaveCSS("animation-name", "none");
 });

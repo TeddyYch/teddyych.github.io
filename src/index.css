@@ -577,10 +577,14 @@ All colors MUST be HSL.
   .hero-intro__links { margin-top: 1.65rem; }
 
   @media (min-width: 1024px) {
+    .hero-section { min-height: calc(100svh - 65px); }
     .hero-content {
-      padding-block: clamp(2.2rem, 5.6vh, 4.05rem) 1rem;
+      flex: 1 0 auto;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto minmax(0, .20fr);
+      padding-block: clamp(1.6rem, 3.8vh, 2.6rem) 1rem;
     }
-    .hero-layout { align-items: stretch; }
+    .hero-layout { grid-row: 2; align-items: stretch; }
     .hero-intro {
       display: flex;
       flex-direction: column;
@@ -1066,4 +1070,21 @@ All colors MUST be HSL.
     transition-duration: 0.01ms !important;
   }
 
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-panel[data-revealed] > div,
+  .portfolio-copyright[data-revealed] .portfolio-copyright__body {
+    animation: portfolio-signoff-enter .48s cubic-bezier(.2,.72,.26,1) both;
+  }
+
+  .contact-panel[data-revealed] > div:nth-child(2) { animation-delay: .08s; }
+  .contact-panel:focus-within > div,
+  .portfolio-copyright:focus-within .portfolio-copyright__body { animation: none; }
+}
+
+@keyframes portfolio-signoff-enter {
+  from { opacity: .25; transform: translateY(.5rem); }
+  to { opacity: 1; transform: none; }
 }

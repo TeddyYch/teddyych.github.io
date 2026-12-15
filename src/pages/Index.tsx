@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import InteractiveSkills from "@/components/InteractiveSkills";
 import InteractiveMonogram from "@/components/InteractiveMonogram";
+import { useRevealOnce } from "@/hooks/use-reveal-once";
 import { portfolioLinks, siteUrl } from "@/config/portfolio";
 
 const pageTitle = "Teddy Yiu — Business System Analyst";
@@ -24,6 +25,7 @@ const pageDescription = "Business System Analyst with a background in accounting
 
 const Index = () => {
   const heroRef = useRef<HTMLElement>(null);
+  const contactPanel = useRevealOnce<HTMLDivElement>();
   const motionQuery = useRef<MediaQueryList | null>(null);
   const motionFrame = useRef<number | null>(null);
 
@@ -233,7 +235,7 @@ const Index = () => {
         <section id="contact" aria-labelledby="contact-title" className="relative scroll-mt-20 overflow-hidden py-20 sm:py-24">
           <div className="section-glow section-glow--contact" aria-hidden="true" />
           <div className="container relative mx-auto px-4">
-            <div className="contact-panel">
+            <div ref={contactPanel} className="contact-panel">
               <div className="max-w-2xl">
                 <p className="section-kicker text-skillTeal">Contact</p>
                 <h2 id="contact-title" className="section-heading section-heading--contact mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Get in <span className="heading-accent heading-accent--teal">touch</span></h2>

@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { ArrowUpLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import "./workbench.css";
@@ -15,15 +15,73 @@ export default function HeroSystemVisual() {
   const curlId = useId();
   const drag = useRef<{ id: number; x: number; y: number; progress: number } | null>(null);
   const suppressClick = useRef(false);
+  const artifacts = useRef<HTMLDivElement>(null);
+  const motionFrame = useRef<number | null>(null);
+  const progress = useRef(0);
   const page = steps[step];
 
+  useEffect(() => () => {
+    if (motionFrame.current !== null) cancelAnimationFrame(motionFrame.current);
+  }, []);
+
+  function setLift(value: number) {
+    progress.current = value;
+    artifacts.current?.style.setProperty("--lift-progress", value.toFixed(3));
+  }
+
+  function finishLift(open: boolean) {
+    const element = artifacts.current;
+    if (!element || motionFrame.current !== null) return;
+    if (reduced) {
+      if (open) setStep(1);
+      return;
+    }
+    const start = progress.current;
+    const end = open ? 1 : 0;
+    const duration = open ? 680 - 300 * start : 235;
+    const startedAt = performance.now();
+    element.dataset.lifting = open ? "forward" : "return";
+    setLift(start);
+
+    const tick = (now: number) => {
+      const time = Math.min(1, (now - startedAt) / duration);
+      const eased = time < .5 ? 2 * time * time : 1 - (-2 * time + 2) ** 2 / 2;
+      setLift(start + (end - start) * eased);
+      if (time < 1) {
+        motionFrame.current = requestAnimationFrame(tick);
+        return;
+      }
+      motionFrame.current = null;
+      if (open) setStep(1);
+      else {
+        delete element.dataset.lifting;
+        element.style.removeProperty("--lift-progress");
+      }
+    };
+
+    motionFrame.current = requestAnimationFrame(tick);
+  }
+
+  useEffect(() => {
+    if (step === 0) return;
+    progress.current = 0;
+    const element = artifacts.current;
+    if (element) {
+      element.style.removeProperty("--lift-progress");
+      delete element.dataset.lifting;
+    }
+  }, [step]);
+
   function advance() {
-    setStep(value => (value + 1) % steps.length);
+    if (motionFrame.current !== null || artifacts.current?.dataset.lifting) return;
+    if (step === 0) finishLift(true);
+    else setStep((step + 1) % steps.length);
   }
 
   function liftStart(event: PointerEvent<HTMLButtonElement>) {
     suppressClick.current = false;
-    if (reduced || event.pointerType !== "mouse" || event.button !== 0 || step !== 0) return;
+    if (reduced || motionFrame.current !== null || event.pointerType !== "mouse" ||
+        event.button !== 0 || step !== 0) return;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, progress: 0 };
     event.currentTarget.setPointerCapture(event.pointerId);
     event.currentTarget.dataset.dragging = "true";
@@ -33,20 +91,23 @@ export default function HeroSystemVisual() {
     const start = drag.current;
     if (!start || start.id !== event.pointerId) return;
     const travel = start.y - event.clientY + (start.x - event.clientX) * 0.36;
-    start.progress = Math.min(1, Math.max(0, travel / 94));
+    start.progress = Math.min(.76, Math.max(0, travel / 119));
     if (Math.hypot(start.x - event.clientX, start.y - event.clientY) > 8) suppressClick.current = true;
-    event.currentTarget.parentElement?.style.setProperty("--lift-progress", start.progress.toFixed(3));
+    setLift(start.progress);
   }
 
   function liftEnd(event: PointerEvent<HTMLButtonElement>) {
     const start = drag.current;
     if (!start || start.id !== event.pointerId) return;
     drag.current = null;
-    event.currentTarget.parentElement?.style.removeProperty("--lift-progress");
     delete event.currentTarget.dataset.dragging;
-    if (start.progress >= 0.58) {
+    if (start.progress >= .52) {
       suppressClick.current = true;
-      advance();
+      finishLift(true);
+    } else if (suppressClick.current) finishLift(false);
+    else {
+      progress.current = 0;
+      artifacts.current?.style.removeProperty("--lift-progress");
     }
   }
 
@@ -54,8 +115,8 @@ export default function HeroSystemVisual() {
     if (!drag.current || drag.current.id !== event.pointerId) return;
     drag.current = null;
     suppressClick.current = false;
-    event.currentTarget.parentElement?.style.removeProperty("--lift-progress");
     delete event.currentTarget.dataset.dragging;
+    finishLift(false);
   }
 
   function clickPaper(event: MouseEvent<HTMLButtonElement>) {
@@ -75,7 +136,7 @@ export default function HeroSystemVisual() {
         <p className="decision-desk__index" aria-label={`Page ${step + 1} of 3`}>0{step + 1} <span>/ 03</span></p>
       </header>
 
-      <div className="decision-desk__artifacts hero-parallax-visual" data-page={step}>
+      <div ref={artifacts} className="decision-desk__artifacts hero-parallax-visual" data-page={step}>
         <article className="decision-desk__note" aria-label={step === 2 ? "Acceptance check" : "Decision note"}>
           <div className="decision-desk__underlay" aria-hidden={step === 0}>
             <p className="decision-desk__small">What to protect</p>
