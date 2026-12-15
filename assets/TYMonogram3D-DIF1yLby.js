@@ -1,4 +1,4 @@
-import{r as no,j as xc}from"./index-BovgFEpP.js";/**
+import{r as no,j as xc}from"./index-CoVerqIy.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
