@@ -10,7 +10,7 @@
   --paper-ink: hsl(32 26% 20%);
   --note: hsl(204 16% 61%);
   --grain: url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.22'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.39'/%3E%3C/svg%3E");
-  --note-ink: hsl(214 31% 15%);
+  --note-ink: hsl(218 37% 10%);
   width: 100%;
   min-width: 0;
   max-width: 53rem;
@@ -253,7 +253,7 @@
 .decision-desk__note {
   grid-area: 1 / 1 / 2 / -1;
   display: grid;
-  grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
   grid-template-rows: 1fr auto;
   justify-content: normal;
   column-gap: clamp(1rem, 2.1vw, 2.2rem);
@@ -265,7 +265,7 @@
     linear-gradient(144deg, hsl(205 18% 45%), transparent 69%),
     var(--note);
   box-shadow: 0 8px 17px hsl(222 53% 3% / .45), inset 0 0 0 1px hsl(198 29% 78% / .18);
-  transform: rotate(-1.9deg) skewX(3deg);
+  transform: rotate(-1.3deg) skewX(1.4deg);
 }
 .decision-desk__note-main { grid-column: 2; grid-row: 1; }
 .decision-desk__note-main > .decision-desk__small,
@@ -397,4 +397,21 @@
   .decision-desk__artifacts[data-page="2"] .decision-desk__paper { width: auto; margin: .3rem 0 0 .43rem; }
   .decision-desk__artifacts:not([data-page="0"]) .decision-desk__note { padding-top: 2.65rem; }
   .decision-desk__underlay { padding: .12rem 0 .85rem; }
+}
+
+
+/* The backing paper squares up when it becomes the reading surface. */
+.decision-desk__artifacts:not([data-page="0"]) .decision-desk__note {
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .decision-desk__note { transition: transform .32s cubic-bezier(.2,.72,.26,1); }
+}
+
+
+@media (min-width: 541px) {
+  .decision-desk__artifacts:not([data-page="0"]) .decision-desk__underlay {
+    align-self: start;
+    margin-top: clamp(2rem, 4.2vw, 3.65rem);
+  }
 }

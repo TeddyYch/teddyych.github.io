@@ -206,3 +206,37 @@ test("desktop ribbons follow the hero content without a forced viewport gap", as
     expect(gap).toBeLessThanOrEqual(42);
   }
 });
+
+test("selected work shows exactly three cases and each row goes to its existing section", async ({ page, browser }) => {
+  await page.goto("/");
+  const board = page.getByRole("navigation", { name: "Selected work" });
+  const links = board.getByRole("link");
+  await expect(links).toHaveCount(3);
+  await board.scrollIntoViewIfNeeded();
+  await expect(board).toHaveAttribute("data-entered", "");
+  for (const [i, hash] of ["#recruit-case-study", "#product", "#stock-monitor"].entries()) {
+    const row = links.nth(i);
+    await expect(row).toHaveAttribute("href", hash);
+    await row.press("Enter");
+    await expect(page).toHaveURL(new RegExp(hash + "$"));
+    await expect(page.locator(hash).getByRole("heading").first()).toBeInViewport();
+  }
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const mobile = await phone.newPage();
+  await mobile.goto("/");
+  const mobileBoard = mobile.getByRole("navigation", { name: "Selected work" });
+  await mobileBoard.scrollIntoViewIfNeeded();
+  await expect(mobileBoard.locator(".selected-work__flap").first()).toBeHidden();
+  await mobileBoard.getByRole("link", { name: /stock thesis monitor/i }).tap();
+  await expect(mobile).toHaveURL(/#stock-monitor$/);
+  expect(await mobile.evaluate(() => innerWidth === document.documentElement.scrollWidth)).toBe(true);
+  await phone.close();
+});
+
+test("the decision note lays flat after the request is lifted", async ({ page }) => {
+  await page.goto("/");
+  const note = page.getByRole("article", { name: "Decision note" });
+  expect(await note.evaluate(el => getComputedStyle(el).transform)).not.toBe("none");
+  await page.getByRole("button", { name: "Lift the request" }).click();
+  await expect(note).toHaveCSS("transform", "none");
+});

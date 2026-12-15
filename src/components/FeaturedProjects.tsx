@@ -117,7 +117,7 @@ export default function FeaturedProjects() {
   const [activeStockSlide, setActiveStockSlide] = useState("overview");
 
   return (
-    <div id="product" className="scroll-mt-20">
+    <div id="product" tabIndex={-1} className="scroll-mt-20">
       <section aria-labelledby="product-title" className="project-section mingto-showcase section-grid relative overflow-hidden py-20 sm:py-28" data-gallery-active={activeMingtoSlide}>
         <div className="section-glow project-section__glow" aria-hidden="true" />
         <div className="container relative mx-auto px-4">
@@ -160,7 +160,7 @@ export default function FeaturedProjects() {
         </div>
       </section>
 
-      <section id="stock-monitor" aria-labelledby="stock-project-title" className="project-section project-section--stock scroll-mt-20 section-grid relative overflow-hidden border-y py-20 sm:py-28" data-gallery-active={activeStockSlide}>
+      <section id="stock-monitor" tabIndex={-1} aria-labelledby="stock-project-title" className="project-section project-section--stock scroll-mt-20 section-grid relative overflow-hidden border-y py-20 sm:py-28" data-gallery-active={activeStockSlide}>
         <div className="section-glow project-section__glow" aria-hidden="true" />
         <div className="container relative mx-auto px-4">
           <div className="mb-12 max-w-3xl">

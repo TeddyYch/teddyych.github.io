@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Timeline from "@/components/Timeline";
 import FeaturedProjects from "@/components/FeaturedProjects";
+import SelectedWorkBoard from "@/components/SelectedWorkBoard";
 import CertificateGallery from "@/components/CertificateGallery";
 import CyberBackground from "@/components/CyberBackground";
 import HeroSystemVisual from "@/components/HeroSystemVisual";
@@ -147,6 +148,7 @@ const Index = () => {
           <CapabilityReel />
         </section>
 
+        <SelectedWorkBoard />
         <FeaturedProjects />
 
         <InteractiveMonogram />

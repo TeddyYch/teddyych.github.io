@@ -58,7 +58,7 @@ export default function RecruitExperience() {
           </section>
         ))}
       </article>
-      <section id="recruit-case-study" aria-labelledby="recruit-case-title" className="recruit-case scroll-mt-24 rounded-xl border bg-card p-5 sm:p-6">
+      <section id="recruit-case-study" tabIndex={-1} aria-labelledby="recruit-case-title" className="recruit-case scroll-mt-24 rounded-xl border bg-card p-5 sm:p-6">
         <p className="section-kicker text-skillTeal">Recruit HK · Case study</p>
         <h4 id="recruit-case-title" className="mt-3 font-display text-2xl font-semibold leading-tight">Enterprise Digital Transformation &amp; System Modernisation</h4>
         <p className="mt-3 text-sm font-semibold text-skillTeal">Discovery &amp; Alignment — Ongoing</p>
