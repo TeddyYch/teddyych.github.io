@@ -237,6 +237,45 @@ test("selected work shows exactly three cases and each row goes to its existing 
   await phone.close();
 });
 
+test("all selected work jumps land below the sticky header across layout breakpoints", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/");
+  const board = page.getByRole("navigation", { name: "Selected work" });
+  const cases = [
+    { name: /^Recruit HK/, hash: "recruit-case-study", title: "recruit-case-title" },
+    { name: /^MINGTO HK/, hash: "product", title: "product-title" },
+    { name: /^Stock Thesis Monitor/, hash: "stock-monitor", title: "stock-project-title" },
+  ];
+  for (const width of [320, 390, 639, 640, 767, 768, 899, 900, 1023, 1024, 1149, 1150, 1279, 1280, 1535, 1536, 1885, 2100]) {
+    await page.setViewportSize({ width, height: width < 768 ? 670 : 900 });
+    for (const project of cases) {
+      await board.getByRole("link", { name: project.name }).click();
+      expect(new URL(page.url()).hash).toBe("#" + project.hash);
+      const landingTitle = project.hash === "recruit-case-study" && width >= 900
+        ? "experience-title"
+        : project.title;
+      const title = page.locator("#" + landingTitle);
+      await expect(title).toBeFocused();
+      const geometry = await title.evaluate(el => ({
+        headerBottom: document.querySelector("body header.sticky")!.getBoundingClientRect().bottom,
+        titleTop: el.getBoundingClientRect().top,
+        titleBottom: el.getBoundingClientRect().bottom,
+        caseTitleBottom: document.getElementById("recruit-case-title")!.getBoundingClientRect().bottom,
+        caseTitleTop: document.getElementById("recruit-case-title")!.getBoundingClientRect().top,
+        viewportHeight: window.innerHeight,
+      }));
+      const clearance = geometry.titleTop - geometry.headerBottom;
+      expect(clearance, `${project.hash} at ${width}px`).toBeGreaterThanOrEqual(12);
+      expect(clearance, `${project.hash} at ${width}px`).toBeLessThanOrEqual(65);
+      expect(geometry.titleBottom).toBeLessThan(geometry.viewportHeight);
+      if (project.hash === "recruit-case-study") {
+        expect(geometry.caseTitleTop).toBeGreaterThan(geometry.headerBottom);
+        expect(geometry.caseTitleBottom).toBeLessThan(geometry.viewportHeight);
+      }
+    }
+  }
+});
+
 test("the board flips to new contributions with an early first flip and 3.6-second cadence without changing project names", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");

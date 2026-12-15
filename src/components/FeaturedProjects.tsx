@@ -122,9 +122,9 @@ export default function FeaturedProjects() {
         <div className="section-glow project-section__glow" aria-hidden="true" />
         <div className="container relative mx-auto px-4">
           <div className="mb-12 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div className="max-w-3xl">
+            <div data-project-intro className="max-w-3xl">
               <p className="section-kicker text-skillBlue">Independent product · Hong Kong</p>
-              <h2 id="product-title" className="section-heading section-heading--project mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><span lang="zh-HK" className="mingto-mark">命途</span> MINGTO HK</h2>
+              <h2 id="product-title" tabIndex={-1} className="section-heading section-heading--project mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><span lang="zh-HK" className="mingto-mark">命途</span> MINGTO HK</h2>
               <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
                 Explore BaZi and Zi Wei through Cantonese readings, daily reflections and a navigable 3D temple.
               </p>
@@ -163,9 +163,9 @@ export default function FeaturedProjects() {
       <section id="stock-monitor" tabIndex={-1} aria-labelledby="stock-project-title" className="project-section project-section--stock scroll-mt-20 section-grid relative overflow-hidden border-y py-20 sm:py-28" data-gallery-active={activeStockSlide}>
         <div className="section-glow project-section__glow" aria-hidden="true" />
         <div className="container relative mx-auto px-4">
-          <div className="mb-12 max-w-3xl">
+          <div data-project-intro className="mb-12 max-w-3xl">
             <p className="section-kicker text-skillPurple">Independent software · Financial research</p>
-            <h2 id="stock-project-title" className="section-heading section-heading--stock mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><span className="heading-accent heading-accent--blue">Stock Thesis</span> Monitor</h2>
+            <h2 id="stock-project-title" tabIndex={-1} className="section-heading section-heading--stock mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><span className="heading-accent heading-accent--blue">Stock Thesis</span> Monitor</h2>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
               Follow a stock thesis from the first market signal through source-weighted news to a saved research decision.
             </p>

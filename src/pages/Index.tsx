@@ -158,9 +158,9 @@ const Index = () => {
         <section id="experience" aria-labelledby="experience-title" className="section-grid relative scroll-mt-20 overflow-hidden border-y bg-muted/20 py-20 sm:py-24">
           <div className="section-glow section-glow--purple" aria-hidden="true" />
           <div className="container relative mx-auto px-4">
-            <div className="mb-10 max-w-3xl">
+            <div id="experience-intro" className="mb-10 max-w-3xl">
               <p className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-skillBlue">Experience</p>
-              <h2 id="experience-title" className="section-heading section-heading--experience text-3xl font-bold tracking-tight sm:text-4xl"><span className="heading-accent heading-accent--blue">Professional</span> Experience</h2>
+              <h2 id="experience-title" tabIndex={-1} className="section-heading section-heading--experience text-3xl font-bold tracking-tight sm:text-4xl"><span className="heading-accent heading-accent--blue">Professional</span> Experience</h2>
               <p className="mt-3 text-muted-foreground">From accounting logic and workflow automation to enterprise systems analysis.</p>
             </div>
             <Timeline />

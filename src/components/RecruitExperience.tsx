@@ -59,9 +59,11 @@ export default function RecruitExperience() {
         ))}
       </article>
       <section id="recruit-case-study" tabIndex={-1} aria-labelledby="recruit-case-title" className="recruit-case scroll-mt-24 rounded-xl border bg-card p-5 sm:p-6">
-        <p className="section-kicker text-skillTeal">Recruit HK · Case study</p>
-        <h4 id="recruit-case-title" className="mt-3 font-display text-2xl font-semibold leading-tight">Enterprise Digital Transformation &amp; System Modernisation</h4>
-        <p className="mt-3 text-sm font-semibold text-skillTeal">Discovery &amp; Alignment — Ongoing</p>
+        <div data-project-intro>
+          <p className="section-kicker text-skillTeal">Recruit HK · Case study</p>
+          <h4 id="recruit-case-title" tabIndex={-1} className="mt-3 font-display text-2xl font-semibold leading-tight">Enterprise Digital Transformation &amp; System Modernisation</h4>
+          <p className="mt-3 text-sm font-semibold text-skillTeal">Discovery &amp; Alignment — Ongoing</p>
+        </div>
         <h5 className="mt-6 border-t pt-5 font-display text-sm font-semibold">Discovery milestones</h5>
         <ul className="timeline-card__highlights">
           {milestones.map(milestone => <li key={milestone}><span aria-hidden="true" />{milestone}</li>)}

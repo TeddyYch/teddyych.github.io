@@ -12,11 +12,17 @@ function openCase(event: MouseEvent<HTMLAnchorElement>) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const hash = event.currentTarget.hash;
   const section = document.getElementById(hash.slice(1));
-  if (!section) return;
+  const intro = hash === "#recruit-case-study" && window.matchMedia("(min-width: 900px)").matches
+    ? document.getElementById("experience-intro")
+    : section?.querySelector<HTMLElement>("[data-project-intro]");
+  if (!intro) return;
+
   event.preventDefault();
   if (location.hash !== hash) history.pushState(history.state, "", hash);
-  section.focus({ preventScroll: true });
-  section.scrollIntoView({ behavior: "instant", block: "start" });
+  intro.querySelector<HTMLElement>("h2, h4")?.focus({ preventScroll: true });
+  // The page's scroll-padding leaves space for the sticky navigation. Align the
+  // intro itself, not the padded outer section or its independent scroll margin.
+  intro.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 export default function SelectedWorkBoard() {
