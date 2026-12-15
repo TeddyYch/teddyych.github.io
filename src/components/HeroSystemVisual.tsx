@@ -1,62 +1,146 @@
-import { useState, type PointerEvent } from "react";
+import { useId, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { ArrowUpLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import "./workbench.css";
 
-const objects = [
-  { id: "ledger", label: "Accounting notes", detail: "At Ask IT, I translated accounting logic into Python.", href: "#experience", link: "Explore my experience" },
-  { id: "map", label: "Systems sketch", detail: "I use stakeholder interviews to map requirements and define what needs validating.", href: "#recruit-case-study", link: "Read the discovery case" },
-  { id: "prototype", label: "Interface prototype", detail: "I built MINGTO HK to make BaZi and Zi Wei readings easier to explore in Cantonese.", href: "#product", link: "Explore MINGTO HK" },
+const steps = [
+  { kicker: "The request", copy: "Can we let the team update their own records?", action: "Lift the request" },
+  { kicker: "The decision", copy: "Let the team edit a draft, without changing what’s live.", action: "Lift the decision" },
+  { kicker: "The test", copy: "Save a change as a draft. Check what people can see before and after approval.", action: "Start the case again" },
 ] as const;
 
-type ObjectId = typeof objects[number]["id"];
-
-function Drawing({ id }: { id: ObjectId }) {
-  if (id === "ledger") return <svg viewBox="0 0 140 94" aria-hidden="true">
-    <text x="8" y="17">Journal</text>
-    <path d="M8 27h124M8 47h124M8 65h124M8 82h124M64 27v55M97 27v55" />
-    <g className="desk-ink"><path d="M13 39h28m28 0h20m-76 19h38m51 0h23m-110 16h19m34 0h23" /></g>
-  </svg>;
-  if (id === "map") return <svg className="decision-map" viewBox="0 0 210 124" aria-hidden="true">
-    <text x="6" y="16">Proposed requirement</text>
-    <g fill="none"><path d="M16 55h24m68 0h20V40h14"/><circle cx="12" cy="55" r="4"/>
-      <rect className="decision-gate" x="40" y="43" width="68" height="24" rx="2"/>
-      <path className="clarify-route" d="M108 55h20v22h14"/></g>
-    <g className="decision-label"><text x="49" y="59">Agreed?</text><text x="144" y="44">Baseline</text><text className="clarify-label" x="144" y="81">Clarify</text></g>
-    <text x="6" y="114">What still needs validating?</text>
-  </svg>;
-  return <svg viewBox="0 0 145 94" aria-hidden="true">
-    <text x="8" y="17">Interface study</text><g fill="none"><rect x="8" y="26" width="129" height="60" rx="2"/><path d="M8 36h129m-69 9H18m0 8h39m-39 8h32"/><circle className="desk-ink" cx="103" cy="61" r="14"/><ellipse cx="103" cy="61" rx="20" ry="8" transform="rotate(-30 103 61)"/></g>
-  </svg>;
-}
-
 export default function HeroSystemVisual() {
-  const [active, setActive] = useState<ObjectId>("map");
+  const [step, setStep] = useState(0);
   const reduced = useReducedMotion();
-  const current = objects.find(item => item.id === active)!;
+  const curlId = useId();
+  const drag = useRef<{ id: number; x: number; y: number; progress: number } | null>(null);
+  const suppressClick = useRef(false);
+  const page = steps[step];
 
-  function tilt(event: PointerEvent<HTMLButtonElement>) {
-    if (reduced || event.pointerType !== "mouse") return;
-    const button = event.currentTarget;
-    const bounds = button.getBoundingClientRect();
-    button.style.setProperty("--yaw", `${((event.clientX - bounds.left) / bounds.width - .5) * 15}deg`);
-    button.style.setProperty("--pitch", `${(.5 - (event.clientY - bounds.top) / bounds.height) * 12}deg`);
+  function advance() {
+    setStep(value => (value + 1) % steps.length);
   }
 
-  return <aside className="desk" aria-labelledby="desk-heading">
-    <h2 id="desk-heading">On my desk</h2>
-    <div className="desk-stage hero-parallax-visual" role="group" aria-label="Explore objects on my desk">
-      {objects.map(item => <button key={item.id} type="button" className={`desk-object desk-${item.id}`}
-        aria-pressed={active === item.id} aria-controls="desk-detail"
-        onPointerEnter={event => { if (event.pointerType === "mouse") setActive(item.id); }}
-        onFocus={() => setActive(item.id)} onClick={() => setActive(item.id)} onPointerMove={tilt}
-        onPointerLeave={({ currentTarget }) => { currentTarget.style.removeProperty("--yaw"); currentTarget.style.removeProperty("--pitch"); }}>
-        <span className="desk-sheet"><Drawing id={item.id}/></span>
-        <span className="desk-label">{item.label}</span>
-      </button>)}
-    </div>
-    <div className="desk-detail" id="desk-detail" aria-live="polite">
-      <p>{current.detail}</p>
-      <a href={current.href}>{current.link} <span aria-hidden="true">↗</span></a>
-    </div>
-  </aside>;
+  function liftStart(event: PointerEvent<HTMLButtonElement>) {
+    suppressClick.current = false;
+    if (reduced || event.pointerType !== "mouse" || event.button !== 0 || step !== 0) return;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, progress: 0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.currentTarget.dataset.dragging = "true";
+  }
+
+  function liftMove(event: PointerEvent<HTMLButtonElement>) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    const travel = start.y - event.clientY + (start.x - event.clientX) * 0.36;
+    start.progress = Math.min(1, Math.max(0, travel / 94));
+    if (Math.hypot(start.x - event.clientX, start.y - event.clientY) > 8) suppressClick.current = true;
+    event.currentTarget.parentElement?.style.setProperty("--lift-progress", start.progress.toFixed(3));
+  }
+
+  function liftEnd(event: PointerEvent<HTMLButtonElement>) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    drag.current = null;
+    event.currentTarget.parentElement?.style.removeProperty("--lift-progress");
+    delete event.currentTarget.dataset.dragging;
+    if (start.progress >= 0.58) {
+      suppressClick.current = true;
+      advance();
+    }
+  }
+
+  function cancelLift(event: PointerEvent<HTMLButtonElement>) {
+    if (!drag.current || drag.current.id !== event.pointerId) return;
+    drag.current = null;
+    suppressClick.current = false;
+    event.currentTarget.parentElement?.style.removeProperty("--lift-progress");
+    delete event.currentTarget.dataset.dragging;
+  }
+
+  function clickPaper(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail !== 0 && suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    advance();
+  }
+
+  return (
+    <aside className="decision-desk" aria-labelledby="decision-desk-title">
+      <header className="decision-desk__header">
+        <div>
+          <h2 id="decision-desk-title">From a messy request<br className="decision-desk__break" /> to a testable decision</h2>
+        </div>
+        <p className="decision-desk__index" aria-label={`Page ${step + 1} of 3`}>0{step + 1} <span>/ 03</span></p>
+      </header>
+
+      <div className="decision-desk__artifacts hero-parallax-visual" data-page={step}>
+        <article className="decision-desk__note" aria-label={step === 2 ? "Acceptance check" : "Decision note"}>
+          <div className="decision-desk__underlay" aria-hidden={step === 0}>
+            <p className="decision-desk__small">What to protect</p>
+            <p className="decision-desk__underlay-copy">A draft should never overwrite the live record.</p>
+            <p className="decision-desk__annotation">01 <span>·</span> Keep the live version intact</p>
+          </div>
+          <div className="decision-desk__note-main" aria-live="polite" aria-atomic="true">
+            <p className="decision-desk__small">{step === 2 ? "Acceptance check" : "Decision note"}</p>
+            <h3>{step === 2 ? "Check what goes live." : "Separate editing from approval."}</h3>
+            {step === 2 ? (
+              <dl className="decision-desk__split">
+                <div><dt>Given</dt><dd>An editor saves a draft.</dd></div>
+                <div><dt>Expected</dt><dd>The old version stays live until a reviewer approves.</dd></div>
+              </dl>
+            ) : (
+              <dl className="decision-desk__split">
+                <div><dt>Team</dt><dd>Edit and save a draft.</dd></div>
+                <div><dt>Reviewer</dt><dd>Approve before it goes live.</dd></div>
+              </dl>
+            )}
+          </div>
+          <button className="decision-desk__ticket" type="button" onClick={advance}>
+            {step === 0 ? "Reveal decision" : step === 1 ? "Test the approval" : "Start again"}
+            {step === 2 ? <RotateCcw size={13} aria-hidden="true" /> : <ArrowRight size={13} aria-hidden="true" />}
+          </button>
+        </article>
+
+        <button
+          type="button"
+          className={`decision-desk__paper decision-desk__paper--${step}`}
+          aria-label={page.action}
+          aria-describedby="decision-desk-paper-copy"
+          onPointerDown={liftStart}
+          onPointerMove={liftMove}
+          onPointerUp={liftEnd}
+          onPointerCancel={cancelLift}
+          onLostPointerCapture={cancelLift}
+          onClick={clickPaper}
+        >
+          <span className="decision-desk__sheet" aria-hidden="true" />
+          <svg className="decision-desk__curl" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id={curlId} x1="0" y1="1" x2=".8" y2=".23" gradientUnits="objectBoundingBox">
+                <stop stopColor="#91754d" />
+                <stop offset=".45" stopColor="#e1c99e" />
+                <stop offset=".72" stopColor="#f9eed6" />
+                <stop offset="1" stopColor="#c5a678" />
+              </linearGradient>
+            </defs>
+            <path d="M100 0C97 35 57 88 0 100C21 83 29 56 36 38C64 34 88 21 100 0Z" fill={`url(#${curlId})`} />
+            <path d="M100 0C97 35 57 88 0 100" fill="none" stroke="#fff6e3" strokeOpacity=".75" strokeWidth="1.2" />
+          </svg>
+          <span className="decision-desk__small">{step === 0 ? page.kicker : step === 1 ? "Next: run the test" : "↺  Back to the request"}</span>
+          <span id="decision-desk-paper-copy" className={step === 0 ? "decision-desk__handwriting" : "sr-only"}>{page.copy}</span>
+          <span className="decision-desk__lift" aria-hidden="true">
+            {step === 2 ? "Start again" : "Lift to reveal"}
+          </span>
+        </button>
+        {step === 0 && <span className="decision-desk__corner-hint" aria-hidden="true"><ArrowUpLeft size={19} /> Lift to reveal</span>}
+      </div>
+
+      <div className="decision-desk__footer">
+        <p>An illustrative example of turning an ambiguous request into a test the team can run.</p>
+        <a className="decision-desk__case" href="#product">Explore my projects <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+  );
 }

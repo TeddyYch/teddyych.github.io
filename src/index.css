@@ -571,57 +571,146 @@ All colors MUST be HSL.
   .security-orbit svg { @apply relative z-10 size-4 text-skillOrange; }
   .security-orbit::after { content: ""; @apply absolute h-px w-8 origin-left bg-skillOrange/65; transform: translateX(1rem) rotate(-38deg); animation: radar-sweep 7s linear infinite; }
 
-  /* Capability ribbons: existing portfolio colours, two independent motion layers. */
+  .hero-content { padding-block: 2rem 1.25rem; }
+  .hero-positioning { line-height: 1.20; }
+  .hero-summary { font-size: clamp(1rem, 1.18vw, 1.1rem); line-height: 1.68; }
+  .hero-intro__links { margin-top: 1.65rem; }
+
+  @media (min-width: 1024px) {
+    .hero-content {
+      padding-block: clamp(2.2rem, 5.6vh, 4.05rem) 1rem;
+    }
+    .hero-layout { align-items: stretch; }
+    .hero-intro {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: clamp(2.25rem, 5.3vh, 3.7rem);
+      padding-bottom: 1.45rem;
+    }
+    .hero-intro__links { margin-top: 2.35rem; gap: .5rem; }
+    .hero-intro__links > a { height: 2.16rem; padding-inline: .66rem; font-size: .78rem; }
+  }
+
+  /* Full-width editorial ribbons. Motion and duplicate text are visual only. */
   .capability-reel {
-    @apply relative isolate grid gap-2;
-    width: min(calc(100% - 2rem), 83rem);
-    margin: 0 auto;
-    padding-block: 0.9rem 1.65rem;
+    @apply relative isolate grid;
+    gap: 0.35rem;
+    width: 100%;
+    padding-block: 0.75rem 1.25rem;
   }
 
   .capability-reel__ribbon {
-    --ribbon-tint: var(--skill-blue);
     --ribbon-angle: 0deg;
-    @apply flex min-w-0 items-stretch rounded-sm border;
-    border-color: hsl(var(--ribbon-tint) / 0.28);
-    background: linear-gradient(102deg, hsl(var(--ribbon-tint) / 0.13), hsl(var(--ribbon-tint) / 0.045) 69%), hsl(var(--background));
-    box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.03), 0 4px 12px hsl(var(--ribbon-tint) / 0.075);
+    @apply flex min-w-0 items-center overflow-hidden;
+    min-height: 2.55rem;
+    font-size: clamp(1rem, 4vw, 1.18rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    font-family: "Space Grotesk", ui-sans-serif, sans-serif;
+    color: hsl(var(--brand-foreground));
+    background: color-mix(in srgb, hsl(var(--skill-blue)) 56%, hsl(222 76% 24%));
+    --diamond-ink: hsl(186 68% 73%);
   }
 
-  .capability-reel__ribbon--secondary { --ribbon-tint: var(--skill-teal); }
-  .capability-reel__index {
-    @apply grid shrink-0 place-items-center border-r px-2.5 font-mono text-[0.65rem] font-semibold tabular-nums tracking-widest sm:px-3;
-    color: hsl(var(--foreground) / 0.68);
-    border-color: hsl(var(--ribbon-tint) / 0.25);
-    background: hsl(var(--ribbon-tint) / 0.10);
+  .capability-reel__ribbon--secondary {
+    background: color-mix(in srgb, hsl(var(--skill-teal)) 63%, hsl(192 27% 54%));
+    --diamond-ink: hsl(220 62% 24%);
+    color: hsl(222 84% 8%);
   }
 
-  .capability-reel__track {
-    @apply m-0 flex flex-1 list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 sm:gap-x-5 sm:px-4;
+  .capability-reel__track { display: none; }
+  .capability-reel__static {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 0.75rem;
+    margin-inline: auto;
+    padding: 0.6rem 1rem;
+    font-size: clamp(0.77rem, 2.7vw, 1.05rem);
+    letter-spacing: -0.014em;
   }
 
-  .capability-reel__item {
-    @apply flex items-center gap-1.5 whitespace-nowrap font-display text-[0.67rem] font-semibold uppercase tracking-[0.085em] sm:gap-2 sm:text-[0.74rem] sm:tracking-[0.12em];
-    color: hsl(var(--foreground) / 0.9);
-  }
+  .capability-reel__static span { white-space: nowrap; }
 
-  .capability-reel__item > span {
-    @apply size-1 shrink-0 rounded-full;
-    background: var(--reel-color);
-    box-shadow: 0 0 6px var(--reel-color);
-  }
-  .capability-reel__item[data-tone="blue"] { --reel-color: hsl(var(--skill-blue)); }
-  .capability-reel__item[data-tone="purple"] { --reel-color: hsl(var(--skill-purple)); }
-  .capability-reel__item[data-tone="orange"] { --reel-color: hsl(var(--skill-orange)); }
-  .capability-reel__item[data-tone="teal"] { --reel-color: hsl(var(--skill-teal)); }
-  .capability-reel__item[data-tone="green"] { --reel-color: hsl(var(--skill-green)); }
   @media (min-width: 1024px) {
-    .capability-reel { gap: 0.45rem; padding-block: 1rem 2.05rem; }
-    .capability-reel__ribbon { width: 94%; transform: rotate(var(--ribbon-angle)); }
-    .capability-reel__ribbon--primary { --ribbon-angle: -0.75deg; justify-self: start; }
-    .capability-reel__ribbon--secondary { --ribbon-angle: 0.85deg; justify-self: end; }
-    .capability-reel__track { justify-content: space-evenly; gap: 0.4rem 0.72rem; padding-block: 0.8rem; }
+    .capability-reel {
+      gap: 0;
+      padding-block: clamp(.85rem, 1.15vw, 1.45rem) clamp(.85rem, 1.15vw, 1.45rem);
+    }
+
+    .capability-reel__ribbon {
+      width: calc(100% + 5rem);
+      margin-inline: -2.5rem;
+      min-height: clamp(2.62rem, 2.82vw, 3.25rem);
+      font-size: clamp(1.17rem, 1.49vw, 1.72rem);
+      transform: rotate(var(--ribbon-angle));
+    }
+
+    .capability-reel__ribbon--primary {
+      --ribbon-angle: -1.28deg;
+      position: relative;
+      z-index: 1;
+    }
+    .capability-reel__ribbon--secondary {
+      --ribbon-angle: 1.28deg;
+      position: relative;
+      z-index: 0;
+      margin-top: -.16rem;
+    }
   }
+
+  @media (min-width: 2100px) {
+    .capability-reel__ribbon--primary { --ribbon-angle: -0.82deg; }
+    .capability-reel__ribbon--secondary { --ribbon-angle: 0.82deg; }
+  }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .capability-reel__static { display: none; }
+    .capability-reel__track {
+      display: flex;
+      width: max-content;
+      flex: 0 0 auto;
+      animation: hero-ribbon-loop 58s linear infinite;
+      will-change: transform;
+    }
+
+    .capability-reel__ribbon--secondary .capability-reel__track {
+      animation-direction: reverse;
+      animation-duration: 65s;
+    }
+
+    .capability-reel__group {
+      display: flex;
+      flex: 0 0 auto;
+      min-width: calc(100vw + 5rem);
+      justify-content: space-around;
+      align-items: center;
+      gap: clamp(1.1rem, 2.2vw, 3.8rem);
+      padding-inline: clamp(0.55rem, 1.1vw, 1.9rem);
+    }
+
+    .capability-reel__phrase {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: clamp(1.1rem, 1.55vw, 1.7rem);
+      white-space: nowrap;
+    }
+
+    .capability-reel__phrase::after {
+      content: "";
+      width: 0.47em;
+      aspect-ratio: 1;
+      transform: rotate(45deg);
+      background: var(--diamond-ink);
+    }
+
+
+  }
+
+  @keyframes hero-ribbon-loop { to { transform: translateX(-50%); } }
 
   @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     #home .hero-parallax-visual,
@@ -634,11 +723,11 @@ All colors MUST be HSL.
     }
 
     #home .capability-reel__ribbon--primary {
-      transform: translate3d(calc(var(--hero-pointer-x, 0) * -12px), calc(var(--hero-pointer-y, 0) * -3px), 0) rotate(var(--ribbon-angle));
+      transform: translate3d(calc(var(--hero-pointer-x, 0) * -12px), calc(var(--hero-pointer-y, 0) * -4px), 0) rotate(calc(var(--ribbon-angle) + var(--hero-pointer-x, 0) * 0.33deg));
     }
 
     #home .capability-reel__ribbon--secondary {
-      transform: translate3d(calc(var(--hero-pointer-x, 0) * 9px), calc(var(--hero-pointer-y, 0) * 3px), 0) rotate(var(--ribbon-angle));
+      transform: translate3d(calc(var(--hero-pointer-x, 0) * 9px), calc(var(--hero-pointer-y, 0) * 4px), 0) rotate(calc(var(--ribbon-angle) - var(--hero-pointer-x, 0) * 0.44deg));
     }
   }
 

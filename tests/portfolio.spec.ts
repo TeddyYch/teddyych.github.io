@@ -9,11 +9,13 @@ test("desktop interactions survive navigation and theme changes", async ({ page 
   await expect.poll(() => root.evaluate(el => el.classList.contains("dark"))).toBe(!initialDark);
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Teddy Yiu");
-  await expect(page.getByRole("button", { name: "Systems sketch" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Accounting notes" }).focus();
-  await expect(page.locator("#desk-detail")).toContainText("accounting logic into Python");
-  await page.getByRole("button", { name: "Interface prototype" }).hover();
-  await expect(page.getByRole("link", { name: "Explore MINGTO HK" })).toHaveAttribute("href", "#product");
+  const desk = page.getByRole("complementary", { name: /From a messy request/ });
+  await expect(desk).toContainText("Separate editing from approval.");
+  await desk.getByRole("button", { name: "Lift the request" }).press("Enter");
+  await expect(desk.getByRole("button", { name: "Lift the decision" })).toBeFocused();
+  await desk.getByRole("button", { name: "Test the approval" }).click();
+  await expect(desk).toContainText("The old version stays live until a reviewer approves.");
+  await expect(desk.getByRole("link", { name: "Explore my projects" })).toHaveAttribute("href", "#product");
   await page.mouse.move(220, 180);
   await expect(page.locator(".pointer-events-none.fixed").first()).toHaveAttribute("style", /--x:/);
   await expect(page.locator(".capability-reel__ribbon")).toHaveCount(2);
@@ -111,8 +113,8 @@ test("hero ribbons and desk respond to the mouse and reset without motion on req
   const desk = hero.locator(".hero-parallax-visual");
   const transform = (selector: typeof first) => selector.evaluate(el => getComputedStyle(el).transform);
   await expect(hero.getByRole("listitem")).toHaveCount(10);
-  expect(await first.evaluate(el => getComputedStyle(el).borderTopColor))
-    .not.toBe(await second.evaluate(el => getComputedStyle(el).borderTopColor));
+  expect(await first.evaluate(el => getComputedStyle(el).backgroundColor))
+    .not.toBe(await second.evaluate(el => getComputedStyle(el).backgroundColor));
   const baseline = await Promise.all([transform(first), transform(second), transform(desk)]);
 
   await page.mouse.move(1300, 250);
@@ -131,4 +133,76 @@ test("hero ribbons and desk respond to the mouse and reset without motion on req
   await expect(first).toHaveCSS("transform", baseline[0]);
   await expect(second).toHaveCSS("transform", baseline[1]);
   await expect(hero).not.toHaveAttribute("style", /--hero-pointer/);
+});
+
+test("full-width ribbons loop in opposite directions without a pause button", async ({ page }) => {
+  await page.goto("/");
+  const reel = page.getByRole("region", { name: "Professional focus" });
+  const tracks = reel.locator(".capability-reel__track");
+  await expect(tracks.first()).toHaveCSS("animation-iteration-count", "infinite");
+  await expect(tracks.nth(1)).toHaveCSS("animation-direction", "reverse");
+  for (const ribbon of await reel.locator(".capability-reel__ribbon").all()) {
+    const rect = await ribbon.boundingBox();
+    expect(rect?.x).toBeLessThanOrEqual(0);
+    expect(rect!.x + rect!.width).toBeGreaterThanOrEqual(1440);
+  }
+  await expect(reel.getByRole("button")).toHaveCount(0);
+  await expect(tracks.first()).toHaveCSS("animation-play-state", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(tracks.first()).toBeHidden();
+  await expect(reel.getByRole("button")).toBeHidden();
+});
+
+test("the request sheet can be lifted with a mouse or tapped, and ribbons rotate as well as move", async ({ page, browser }) => {
+  await page.goto("/");
+  const paper = page.getByRole("button", { name: "Lift the request" });
+  const bounds = (await paper.boundingBox())!;
+  const x = bounds.x + bounds.width * 0.71;
+  const y = bounds.y + bounds.height * 0.73;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 32, y - 82, { steps: 10 });
+  await expect(page.locator(".decision-desk__artifacts")).toHaveAttribute("style", /--lift-progress/);
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Lift the decision" })).toBeVisible();
+  await expect(page.locator(".decision-desk__underlay")).toHaveAttribute("aria-hidden", "false");
+  await expect(page.getByText("A draft should never overwrite the live record.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start the case again" })).toHaveCount(0);
+
+  const upper = page.locator(".capability-reel__ribbon--primary");
+  const angle = () => upper.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).b);
+  await page.mouse.move(100, 300);
+  const restAngle = await upper.evaluate(el => parseFloat(getComputedStyle(el).getPropertyValue("--ribbon-angle")));
+  const target = (restAngle + (100 / 1440 * 2 - 1) * 0.33) * Math.PI / 180;
+  await expect.poll(async () => Math.abs(await angle() - target)).toBeLessThan(0.002);
+  const left = await angle();
+  await page.mouse.move(1320, 320);
+  await expect.poll(angle).toBeGreaterThan(left + 0.007);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  const mobile = await phone.newPage();
+  await mobile.goto("/");
+  await mobile.getByRole("button", { name: "Lift the request" }).tap();
+  await expect(mobile.getByRole("button", { name: "Lift the decision" })).toBeVisible();
+  expect(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await phone.close();
+});
+
+test("desktop ribbons follow the hero content without a forced viewport gap", async ({ page }) => {
+  for (const viewport of [{ width: 1207, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const hero = page.locator("#home");
+    await expect(hero).not.toContainText("job ads");
+    await page.evaluate(() => document.fonts.ready);
+    const gap = await hero.evaluate(element => {
+      const content = element.querySelector(".hero-layout")!.getBoundingClientRect();
+      const upper = element.querySelector(".capability-reel__ribbon--primary")!;
+      const ribbon = upper.getBoundingClientRect();
+      return ribbon.top + (ribbon.height - (upper as HTMLElement).offsetHeight) / 2 - content.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(22);
+    expect(gap).toBeLessThanOrEqual(42);
+  }
 });

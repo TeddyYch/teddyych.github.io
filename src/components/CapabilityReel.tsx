@@ -1,31 +1,39 @@
-const items = [
-  { label: "Map requirements", tone: "blue" },
-  { label: "Evaluate vendors", tone: "teal" },
-  { label: "Prioritise MVP scope", tone: "purple" },
-  { label: "Model accounting rules", tone: "green" },
-  { label: "Define success metrics", tone: "teal" },
-  { label: "Build interfaces", tone: "blue" },
-  { label: "Coordinate delivery", tone: "purple" },
-  { label: "Automate workflows", tone: "green" },
-  { label: "Investigate alerts", tone: "orange" },
-  { label: "Validate research signals", tone: "teal" },
+const ribbons = [
+  {
+    labels: ["Map requirements", "Evaluate vendors", "Prioritise MVP scope", "Model accounting rules", "Define success metrics"],
+    style: "capability-reel__ribbon--primary",
+  },
+  {
+    labels: ["Build interfaces", "Coordinate delivery", "Automate workflows", "Investigate alerts", "Validate research signals"],
+    style: "capability-reel__ribbon--secondary",
+  },
 ] as const;
 
-const rows = [items.slice(0, 5), items.slice(5)];
+function ReelGroup({ labels }: { labels: readonly string[] }) {
+  return (
+    <div className="capability-reel__group">
+      {[...labels, ...labels, ...labels].map((text, index) => (
+        <span className="capability-reel__phrase" key={index}>{text}</span>
+      ))}
+    </div>
+  );
+}
 
 export default function CapabilityReel() {
   return (
-    <section className="capability-reel" aria-label="Capability summary">
-      {rows.map((row, index) => (
-        <div key={index} className={`capability-reel__ribbon ${index === 0 ? "capability-reel__ribbon--primary" : "capability-reel__ribbon--secondary"}`}>
-          <span className="capability-reel__index" aria-hidden="true">{index === 0 ? "01" : "02"}</span>
-          <ul className="capability-reel__track" role="list">
-            {row.map(({ label, tone }) => (
-              <li key={label} className="capability-reel__item" data-tone={tone}>
-                <span aria-hidden="true" />{label}
-              </li>
-            ))}
-          </ul>
+    <section className="capability-reel" aria-label="Professional focus">
+      <ul className="sr-only">
+        {ribbons.flatMap(({ labels }) => [...labels]).map(text => <li key={text}>{text}</li>)}
+      </ul>
+      {ribbons.map(({ labels, style }) => (
+        <div className={`capability-reel__ribbon ${style}`} key={style} aria-hidden="true">
+          <div className="capability-reel__static">
+            {labels.map(text => <span key={text}>{text}</span>)}
+          </div>
+          <div className="capability-reel__track">
+            <ReelGroup labels={labels} />
+            <ReelGroup labels={labels} />
+          </div>
         </div>
       ))}
     </section>

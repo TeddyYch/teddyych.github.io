@@ -116,22 +116,21 @@ const Index = () => {
       <main id="main-content" tabIndex={-1}>
         <CyberBackground />
 
-        <section ref={heroRef} id="home" aria-labelledby="hero-title" onPointerMove={moveHero} onPointerLeave={resetHeroMotion} onPointerCancel={resetHeroMotion} className="hero-section section-grid relative flex flex-col overflow-hidden lg:min-h-[calc(100svh-4rem)]">
+        <section ref={heroRef} id="home" aria-labelledby="hero-title" onPointerMove={moveHero} onPointerLeave={resetHeroMotion} onPointerCancel={resetHeroMotion} className="hero-section section-grid relative flex flex-col overflow-hidden">
           <div className="section-glow section-glow--hero" aria-hidden="true" />
-          <div className="container relative mx-auto my-auto px-4 py-14 sm:py-16 lg:py-16 xl:py-14 2xl:py-20">
-            <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-x-10">
-              <div className="min-w-0">
-                <h1 id="hero-title" className="hero-signature">Teddy Yiu</h1>
-                <p className="mt-5 max-w-[23ch] text-balance text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
-                  I work where business decisions become software.
-                </p>
-                <p className="mt-6 max-w-[47ch] text-lg leading-relaxed text-muted-foreground">
-                  I’m a Business System Analyst working on digital transformation in Hong Kong, with a background in accounting and computer science.
-                </p>
-
+          <div className="hero-content container relative mx-auto px-4">
+            <div className="hero-layout grid min-w-0 gap-7 lg:grid-cols-[.84fr_1.16fr] lg:gap-x-10">
+              <div className="hero-intro min-w-0">
+                <div>
+                  <h1 id="hero-title" className="hero-signature">Teddy Yiu</h1>
+                  <p className="hero-positioning mt-3 max-w-[24ch] text-balance text-3xl font-medium tracking-tight sm:text-4xl">
+                    I work where business decisions become software.
+                  </p>
+                  <p className="hero-summary mt-5 max-w-[46ch] text-muted-foreground">
+                    I’m a Business System Analyst in Hong Kong with a background in accounting and computer science. I map requirements, weigh trade-offs and define what teams can test.
+                  </p>
                 </div>
-              <HeroSystemVisual />
-              <div className="flex flex-wrap gap-3 lg:col-start-1">
+                <div className="hero-intro__links flex flex-wrap gap-3">
                   <Button asChild variant="hero"><a href="#recruit-hk">Current work</a></Button>
                   <Button asChild variant="outline"><a href="#product">Independent projects</a></Button>
                   <Button asChild variant="ghost">
@@ -141,6 +140,8 @@ const Index = () => {
                     <a href={portfolioLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" /> LinkedIn</a>
                   </Button>
                 </div>
+              </div>
+              <HeroSystemVisual />
             </div>
           </div>
           <CapabilityReel />
