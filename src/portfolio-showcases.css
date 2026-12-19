@@ -78,3 +78,14 @@
 @media (prefers-reduced-motion: reduce) {
   .kinetic-gallery__slide, .kinetic-gallery__figure, .capability-object { transition: none; }
 }
+
+@media (max-width: 767px) {
+  .project-section, #experience, #education, #contact {
+    padding-block: clamp(3rem, 13vw, 4rem);
+  }
+  .kinetic-gallery__controls > button { width: 44px; height: 44px; }
+  .kinetic-gallery__tabs button { min-height: 44px; }
+}
+@media (max-width: 359px) {
+  .kinetic-gallery__tabs button > span { display: none; }
+}

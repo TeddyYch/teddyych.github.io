@@ -200,7 +200,7 @@ export default function HeroSystemVisual() {
 
       <div className="decision-desk__footer">
         <p>An illustrative example of turning an ambiguous request into a test the team can run.</p>
-        <a className="decision-desk__case" href="#product">Explore my projects <span aria-hidden="true">↗</span></a>
+        <a className="decision-desk__case" href="#selected-work">Explore my projects <span aria-hidden="true">↗</span></a>
       </div>
     </aside>
   );

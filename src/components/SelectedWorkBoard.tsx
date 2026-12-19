@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import "./selected-work-board.css";
 
 const projects = [
-  { number: "01", name: "Recruit HK", contributions: ["Map requirements", "Compare vendors", "Prioritise MVP scope"], href: "#recruit-case-study" },
+  { number: "01", name: "Like Magazine", contributions: ["Rebuild publishing flows", "Coordinate domain switch", "Test digital checkout"], href: "#like-magazine" },
   { number: "02", name: "MINGTO HK", contributions: ["Build a Cantonese web app", "Design the zodiac experience", "Ship the daily guide"], href: "#product" },
   { number: "03", name: "Stock Thesis Monitor", contributions: ["Validate market signals", "Weigh research sources", "Compare thesis scenarios"], href: "#stock-monitor" },
 ] as const;
@@ -12,9 +12,7 @@ function openCase(event: MouseEvent<HTMLAnchorElement>) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const hash = event.currentTarget.hash;
   const section = document.getElementById(hash.slice(1));
-  const intro = hash === "#recruit-case-study" && window.matchMedia("(min-width: 900px)").matches
-    ? document.getElementById("experience-intro")
-    : section?.querySelector<HTMLElement>("[data-project-intro]");
+  const intro = section?.querySelector<HTMLElement>("[data-project-intro]");
   if (!intro) return;
 
   event.preventDefault();
@@ -68,7 +66,7 @@ export default function SelectedWorkBoard() {
   }, [inView, paused, reducedMotion]);
 
   return (
-    <nav className="selected-work section-grid" aria-labelledby="selected-work-title" ref={boardRef}
+    <nav id="selected-work" className="selected-work section-grid" aria-labelledby="selected-work-title" ref={boardRef}
       data-in-view={inView ? "" : undefined} data-cycle={cycle}>
       <div className="selected-work__layout container relative mx-auto px-4">
         <header className="selected-work__header">

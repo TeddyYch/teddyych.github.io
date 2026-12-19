@@ -7,6 +7,7 @@ import hkmuLogo from "@/assets/logos/hkmu-transparent.png";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Timeline from "@/components/Timeline";
+import LikeMagazine from "@/components/LikeMagazine";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import SelectedWorkBoard from "@/components/SelectedWorkBoard";
 import CertificateGallery from "@/components/CertificateGallery";
@@ -151,6 +152,7 @@ const Index = () => {
         </section>
 
         <SelectedWorkBoard />
+        <LikeMagazine />
         <FeaturedProjects />
 
         <InteractiveMonogram />

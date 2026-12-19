@@ -670,7 +670,22 @@ All colors MUST be HSL.
     .capability-reel__ribbon--secondary { --ribbon-angle: 0.82deg; }
   }
 
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+    .capability-reel {
+      gap: 0;
+      padding-block: 1rem;
+      overflow: hidden;
+    }
+    .capability-reel__ribbon {
+      width: calc(100% + 2rem);
+      margin-inline: -1rem;
+      transform: rotate(-1.6deg);
+    }
+    .capability-reel__ribbon--primary { z-index: 1; }
+    .capability-reel__ribbon--secondary { transform: rotate(1.6deg); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
     .capability-reel__static { display: none; }
     .capability-reel__track {
       display: flex;
@@ -783,6 +798,9 @@ All colors MUST be HSL.
 
   /* Real-time TY identity transition: transparent WebGL with an image fallback. */
   .ty-section { isolation: isolate; }
+  @media (max-width: 599px), (pointer: coarse) and (max-width: 1023px) {
+    #interactive-identity { display: none; }
+  }
   .ty-section__glow { right: -12rem; top: 2rem; background: hsl(var(--skill-blue)); opacity: 0.065; }
   .dark .ty-section__glow { opacity: 0.1; }
   .ty-section__layout { @apply grid min-w-0 items-center gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14; }

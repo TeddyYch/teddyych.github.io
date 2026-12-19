@@ -15,7 +15,7 @@ test("desktop interactions survive navigation and theme changes", async ({ page 
   await expect(desk.getByRole("button", { name: "Lift the decision" })).toBeFocused();
   await desk.getByRole("button", { name: "Test the approval" }).click();
   await expect(desk).toContainText("The old version stays live until a reviewer approves.");
-  await expect(desk.getByRole("link", { name: "Explore my projects" })).toHaveAttribute("href", "#product");
+  await expect(desk.getByRole("link", { name: "Explore my projects" })).toHaveAttribute("href", "#selected-work");
   await page.mouse.move(220, 180);
   await expect(page.locator(".pointer-events-none.fixed").first()).toHaveAttribute("style", /--x:/);
   await expect(page.locator(".capability-reel__ribbon")).toHaveCount(2);
@@ -100,7 +100,7 @@ test("mobile navigation, inline evidence and reduced motion", async ({ page }) =
   await expect(page.getByRole("button", { name: "Open navigation menu" })).toHaveAttribute("aria-expanded", "false");
   await page.getByRole("button", { name: /Security Operations/ }).press("Enter");
   await expect(page.locator(".skill-tree__mobile .skill-tree-card__inline-detail")).toContainText("HKT");
-  await expect(page.locator(".ty-fallback")).toBeVisible();
+  await expect(page.locator("#interactive-identity")).toBeHidden();
   await expect(page.locator(".capability-reel__ribbon--primary")).toHaveCSS("transform", "none");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -218,7 +218,7 @@ test("selected work shows exactly three cases and each row goes to its existing 
   await expect(links).toHaveCount(3);
   await board.scrollIntoViewIfNeeded();
   await expect(board).toHaveAttribute("data-in-view", "");
-  for (const [i, hash] of ["#recruit-case-study", "#product", "#stock-monitor"].entries()) {
+  for (const [i, hash] of ["#like-magazine", "#product", "#stock-monitor"].entries()) {
     const row = links.nth(i);
     await expect(row).toHaveAttribute("href", hash);
     await row.press("Enter");
@@ -242,7 +242,7 @@ test("all selected work jumps land below the sticky header across layout breakpo
   await page.goto("/");
   const board = page.getByRole("navigation", { name: "Selected work" });
   const cases = [
-    { name: /^Recruit HK/, hash: "recruit-case-study", title: "recruit-case-title" },
+    { name: /^Like Magazine/, hash: "like-magazine", title: "like-title" },
     { name: /^MINGTO HK/, hash: "product", title: "product-title" },
     { name: /^Stock Thesis Monitor/, hash: "stock-monitor", title: "stock-project-title" },
   ];
@@ -251,27 +251,18 @@ test("all selected work jumps land below the sticky header across layout breakpo
     for (const project of cases) {
       await board.getByRole("link", { name: project.name }).click();
       expect(new URL(page.url()).hash).toBe("#" + project.hash);
-      const landingTitle = project.hash === "recruit-case-study" && width >= 900
-        ? "experience-title"
-        : project.title;
-      const title = page.locator("#" + landingTitle);
+      const title = page.locator("#" + project.title);
       await expect(title).toBeFocused();
       const geometry = await title.evaluate(el => ({
         headerBottom: document.querySelector("body header.sticky")!.getBoundingClientRect().bottom,
         titleTop: el.getBoundingClientRect().top,
         titleBottom: el.getBoundingClientRect().bottom,
-        caseTitleBottom: document.getElementById("recruit-case-title")!.getBoundingClientRect().bottom,
-        caseTitleTop: document.getElementById("recruit-case-title")!.getBoundingClientRect().top,
         viewportHeight: window.innerHeight,
       }));
       const clearance = geometry.titleTop - geometry.headerBottom;
       expect(clearance, `${project.hash} at ${width}px`).toBeGreaterThanOrEqual(12);
       expect(clearance, `${project.hash} at ${width}px`).toBeLessThanOrEqual(65);
       expect(geometry.titleBottom).toBeLessThan(geometry.viewportHeight);
-      if (project.hash === "recruit-case-study") {
-        expect(geometry.caseTitleTop).toBeGreaterThan(geometry.headerBottom);
-        expect(geometry.caseTitleBottom).toBeLessThan(geometry.viewportHeight);
-      }
     }
   }
 });
@@ -288,17 +279,17 @@ test("the board flips to new contributions with an early first flip and 3.6-seco
   await expect(board).toHaveAttribute("data-in-view", "");
 
   await page.clock.runFor(1000);
-  await expect(current).toHaveText("Map requirements");
+  await expect(current).toHaveText("Rebuild publishing flows");
   await page.clock.runFor(750);
-  await expect(current).toHaveText("Compare vendors");
-  await expect(board.locator(".selected-work__flap--top").first()).toHaveText("Map requirements");
-  await expect(board.locator(".selected-work__name").first()).toHaveText("Recruit HK");
+  await expect(current).toHaveText("Coordinate domain switch");
+  await expect(board.locator(".selected-work__flap--top").first()).toHaveText("Rebuild publishing flows");
+  await expect(board.locator(".selected-work__name").first()).toHaveText("Like Magazine");
   await page.clock.runFor(3000);
-  await expect(current).toHaveText("Compare vendors");
+  await expect(current).toHaveText("Coordinate domain switch");
   await page.clock.runFor(700);
-  await expect(current).toHaveText("Prioritise MVP scope");
+  await expect(current).toHaveText("Test digital checkout");
   await page.clock.runFor(3600);
-  await expect(current).toHaveText("Map requirements");
+  await expect(current).toHaveText("Rebuild publishing flows");
 
   await board.getByRole("button", { name: "Pause board" }).click();
   await page.clock.runFor(6500);
@@ -348,4 +339,23 @@ test("the original contact actions reveal once and the footer link returns to th
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(panel.locator("div").first()).toHaveCSS("animation-name", "none");
+});
+
+test("touch layouts hide the monogram and move both angled ribbons", async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, isMobile: true });
+  await page.goto("/");
+  for (const [width, height] of [[390, 844], [844, 390], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator("#interactive-identity")).toBeHidden();
+    const ribbons = page.locator(".capability-reel__ribbon");
+    await expect(ribbons).toHaveCount(2);
+    for (const ribbon of await ribbons.all()) {
+      await expect(ribbon).not.toHaveCSS("transform", "none");
+      const track = ribbon.locator(".capability-reel__track");
+      await expect(track).toBeVisible();
+      const start = await track.evaluate(el => getComputedStyle(el).transform);
+      await expect.poll(() => track.evaluate(el => getComputedStyle(el).transform)).not.toBe(start);
+    }
+  }
+  await page.close();
 });

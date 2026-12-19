@@ -1,0 +1,30 @@
+.like-case { --accent: #006d99; }
+.dark .like-case { --accent: #71d9ff; }
+.like-case .section-kicker { color: var(--accent); }
+.like-intro, #like-decision { display: grid; grid-template-columns: 2fr 3fr; gap: 3rem; }
+.like-intro { align-items: center; }
+#like-title { font: 500 clamp(2.7rem, 5.2vw, 5rem)/1 "Crimson Text", Georgia, serif; letter-spacing: -.045em; margin: .7rem 0; }
+.like-preview { position: relative; padding: 3% 11% 6% 0; }
+.like-browser, .like-phone { background: white; box-shadow: 0 14px 35px #0b274427; overflow: hidden; }
+.like-browser { border: 1px solid #bccbd9; border-radius: 8px; }
+.like-browser figcaption { padding: .45rem; text-align: center; font: .7rem monospace; background: #eaf2f8; color: #28445b; }
+.like-phone { position: absolute; bottom: 0; right: 0; width: 22%; aspect-ratio: .53; border: clamp(2px,.35vw,5px) solid #162437; border-radius: 12% / 6%; }
+.like-phone img { width: 100%; transform: translateY(-6%); }
+.like-map { display: grid; grid-template-columns: repeat(5,1fr); margin-top: 3rem; }
+.like-map button { position: relative; padding: 1.3rem .5rem .7rem; text-align: left; border-top: 1px solid hsl(var(--muted-foreground) / .55); }
+.like-map button::before { content: ""; position: absolute; left: .5rem; top: -6px; width: 11px; height: 11px; background: hsl(var(--background)); border: 2px solid currentColor; border-radius: 50%; }
+.like-map button[aria-pressed=true], .like-map button:hover { color: var(--accent); }
+.like-map button[aria-pressed=true]::before { background: currentColor; box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 16%, transparent); }
+.like-map span { display: block; font-size: .83rem; color: hsl(var(--muted-foreground)); }
+#like-decision { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid hsl(var(--border)); min-height: 9rem; }
+#like-decision h3 { font: 500 1.7rem/1.12 "Crimson Text", Georgia, serif; }
+@media (max-width: 899px) {
+  .like-intro, #like-decision { grid-template-columns: 1fr; gap: 1rem; }
+  .like-map { grid-template-columns: 1fr; margin: 1.5rem 0 0 .4rem; }
+  .like-map button { display: flex; justify-content: space-between; align-items: center; padding: .7rem 0 .7rem 1rem; border: 0; border-left: 1px solid hsl(var(--border)); font-size: .9rem; }
+  .like-map button::before { top: calc(50% - 5px); left: -6px; }
+  #like-decision { min-height: 16rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .like-map button::before { transition: box-shadow .2s, background .2s; }
+}
